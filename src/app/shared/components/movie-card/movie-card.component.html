@@ -1,29 +1,31 @@
-<article class="movie-card">
-  <div class="poster-frame">
-    @if (posterUrl && !posterFailed) {
-      <img
-        [src]="posterUrl"
-        [alt]="'Affiche de ' + movie.title"
-        loading="lazy"
-        decoding="async"
-        (error)="onPosterError()"
-      />
-    } @else {
-      <div class="poster-fallback" role="img" [attr.aria-label]="'Affiche indisponible pour ' + movie.title">
-        <span aria-hidden="true">LM</span>
-        <small>Affiche indisponible</small>
-      </div>
-    }
-  </div>
-
-  <div class="movie-info">
-    <h3 [title]="movie.title">{{ movie.title }}</h3>
-    <div class="movie-meta">
-      <span class="release-year">{{ releaseYear }}</span>
-      <span class="rating" [attr.aria-label]="'Note ' + movie.vote_average + ' sur 10'">
-        <span aria-hidden="true">★</span>
-        {{ movie.vote_average | number: '1.0-1' }}
-      </span>
+<a class="movie-card-link" [routerLink]="['/movies', movie.id]" [attr.aria-label]="'Voir le film ' + movie.title">
+  <article class="movie-card">
+    <div class="poster-frame">
+      @if (posterUrl && !posterFailed) {
+        <img
+          [src]="posterUrl"
+          [alt]="'Affiche de ' + movie.title"
+          loading="lazy"
+          decoding="async"
+          (error)="onPosterError()"
+        />
+      } @else {
+        <div class="poster-fallback" role="img" [attr.aria-label]="'Affiche indisponible pour ' + movie.title">
+          <span aria-hidden="true">LM</span>
+          <small>Affiche indisponible</small>
+        </div>
+      }
     </div>
-  </div>
-</article>
+
+    <div class="movie-info">
+      <h3 [title]="movie.title">{{ movie.title }}</h3>
+      <div class="movie-meta">
+        <span class="release-year">{{ releaseYear }}</span>
+        <span class="rating" [attr.aria-label]="'Note ' + movie.vote_average + ' sur 10'">
+          <span aria-hidden="true">★</span>
+          {{ movie.vote_average | number: '1.0-1' }}
+        </span>
+      </div>
+    </div>
+  </article>
+</a>

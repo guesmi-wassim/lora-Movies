@@ -1,4 +1,5 @@
 import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, Input, inject } from '@angular/core';
 
 import type { Movie } from '../../../models/movie.model';
@@ -8,7 +9,7 @@ import { TmdbService } from '../../../services/tmdb.service';
   selector: 'app-movie-card',
   templateUrl: './movie-card.component.html',
   styleUrls: ['./movie-card.component.scss'],
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, RouterLink],
 })
 export class MovieCardComponent {
   @Input({ required: true }) movie!: Movie;

@@ -62,6 +62,111 @@
       }
     </section>
 
+    <section id="search" class="search-section page-width" aria-labelledby="search-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> VOTRE PROCHAIN FILM</p>
+          <h2 id="search-title">Rechercher un film</h2>
+        </div>
+      </div>
+
+      <div class="search-bar" role="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          #searchInput
+          type="search"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Titre du film..."
+          aria-label="Rechercher un film par titre"
+          autocomplete="off"
+        />
+        @if (searchQuery()) {
+        <button class="clear-search" type="button" aria-label="Effacer la recherche" (click)="clearSearch(searchInput)">
+          Effacer
+        </button>
+        }
+      </div>
+
+      @if (genresLoading()) {
+      <p class="genre-status" role="status">Chargement des genres...</p>
+      } @else if (genresError()) {
+      <div class="genre-error" role="alert">
+        <p>{{ genresError() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadGenres()">Réessayer</button>
+      </div>
+      } @else {
+      <div class="genre-chips" role="group" aria-label="Filtrer par genre">
+        <button
+          class="genre-chip"
+          type="button"
+          [class.selected]="selectedGenreId() === null"
+          [attr.aria-pressed]="selectedGenreId() === null"
+          (click)="selectGenre(null)"
+        >
+          Tous
+        </button>
+        @for (genre of genres(); track genre.id) {
+        <button
+          class="genre-chip"
+          type="button"
+          [class.selected]="selectedGenreId() === genre.id"
+          [attr.aria-pressed]="selectedGenreId() === genre.id"
+          (click)="selectGenre(genre.id)"
+        >
+          {{ genre.name }}
+        </button>
+        }
+      </div>
+      } @if (searchQuery().trim() || selectedGenreId() !== null) {
+      <div class="search-results" aria-live="polite">
+        @if (searchLoading()) {
+        <div class="movie-grid" aria-label="Recherche des films" aria-busy="true">
+          @for (item of skeletonItems; track item) {
+          <div class="movie-card-skeleton" aria-hidden="true">
+            <div class="skeleton-poster"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line short"></div>
+          </div>
+          }
+        </div>
+        } @else if (searchError()) {
+        <div class="state-panel" role="alert">
+          <p>{{ searchError() }}</p>
+          <button class="button button-secondary" type="button" (click)="retrySearch()">Réessayer</button>
+        </div>
+        } @else { @if (searchResults().length === 0) {
+        <p class="state-message" role="status">
+          @if (searchPage() < searchTotalPages()) { Aucun résultat sur cette page pour ces filtres. Chargez la suite ou
+          modifiez vos critères. } @else { Aucun film trouvé. Essayez un autre titre ou un autre genre. }
+        </p>
+        } @else {
+        <div class="movie-grid">
+          @for (movie of searchResults(); track movie.id) {
+          <app-movie-card [movie]="movie"></app-movie-card>
+          }
+        </div>
+        } @if (loadMoreError()) {
+        <div class="state-panel load-more-error" role="alert">
+          <p>{{ loadMoreError() }}</p>
+          <button class="button button-secondary" type="button" (click)="loadMoreMovies()">Réessayer</button>
+        </div>
+        } @if (searchPage() < searchTotalPages()) {
+        <div class="load-more">
+          <button
+            class="button button-secondary"
+            type="button"
+            [disabled]="loadMoreLoading()"
+            (click)="loadMoreMovies()"
+          >
+            @if (loadMoreLoading()) { Chargement... } @else { Charger plus de films }
+          </button>
+        </div>
+        } }
+      </div>
+      }
+    </section>
+
     <section id="trending" class="catalog-section page-width" aria-labelledby="trending-title">
       <div class="section-heading">
         <div>
@@ -127,7 +232,23 @@
         <app-movie-card [movie]="movie"></app-movie-card>
         }
       </div>
-      }
+      @if (popularLoadMoreError()) {
+      <div class="state-panel load-more-error" role="alert">
+        <p>{{ popularLoadMoreError() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadMorePopularMovies()">Réessayer</button>
+      </div>
+      } @if (popularPage() < popularTotalPages()) {
+      <div class="load-more">
+        <button
+          class="button button-secondary"
+          type="button"
+          [disabled]="popularLoadMoreLoading()"
+          (click)="loadMorePopularMovies()"
+        >
+          @if (popularLoadMoreLoading()) { Chargement... } @else { Charger plus de films }
+        </button>
+      </div>
+      } }
     </section>
 
     <section class="catalog-section page-width" aria-labelledby="top-rated-title">

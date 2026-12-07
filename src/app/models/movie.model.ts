@@ -20,6 +20,10 @@ export interface MovieListResponse {
   total_results: number;
 }
 
+export interface MovieGenreListResponse {
+  genres: MovieGenre[];
+}
+
 export interface MovieDetails extends Omit<Movie, 'genre_ids'> {
   genres: MovieGenre[];
   runtime: number | null;

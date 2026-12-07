@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import type { MovieListResponse } from '../models/movie.model';
+import type { MovieCredits, MovieDetails, MovieGenreListResponse, MovieListResponse } from '../models/movie.model';
 
 @Injectable({
   providedIn: 'root',
@@ -43,6 +43,34 @@ export class TmdbService {
 
   getUpcomingMovies(page = 1): Observable<MovieListResponse> {
     return this.get<MovieListResponse>('movie/upcoming', this.pageParams(page));
+  }
+
+  getMovieGenres(): Observable<MovieGenreListResponse> {
+    return this.get<MovieGenreListResponse>('genre/movie/list');
+  }
+
+  discoverMoviesByGenre(genreId: number, page = 1): Observable<MovieListResponse> {
+    const params = this.pageParams(page).set('with_genres', genreId);
+
+    return this.get<MovieListResponse>('discover/movie', params);
+  }
+
+  searchMovies(query: string, page = 1): Observable<MovieListResponse> {
+    const params = new HttpParams().set('query', query).set('page', page);
+
+    return this.get<MovieListResponse>('search/movie', params);
+  }
+
+  getMovieDetails(movieId: number): Observable<MovieDetails> {
+    return this.get<MovieDetails>(`movie/${movieId}`);
+  }
+
+  getMovieCredits(movieId: number): Observable<MovieCredits> {
+    return this.get<MovieCredits>(`movie/${movieId}/credits`);
+  }
+
+  getSimilarMovies(movieId: number, page = 1): Observable<MovieListResponse> {
+    return this.get<MovieListResponse>(`movie/${movieId}/similar`, this.pageParams(page));
   }
 
   imageUrl(path: string, size = 'w500'): string {

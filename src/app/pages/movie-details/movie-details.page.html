@@ -1,0 +1,200 @@
+<ion-header class="details-header" [translucent]="false">
+  <ion-toolbar>
+    <div class="details-header-inner">
+      <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
+        <span class="brand-mark" aria-hidden="true">LM</span>
+        <span class="brand-name">Lora <span>Movies</span></span>
+      </a>
+      <a class="back-link" routerLink="/home"><span aria-hidden="true">←</span> Retour au catalogue</a>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="details-page">
+    @if (detailsLoading()) {
+    <div class="details-state page-width" role="status" aria-busy="true">
+      <div class="details-skeleton-poster"></div>
+      <div class="details-skeleton-copy">
+        <div class="skeleton-line title"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+      </div>
+    </div>
+    } @else if (detailsError()) {
+    <section class="details-state page-width state-panel" role="alert">
+      <div>
+        <h1>Impossible d’afficher ce film</h1>
+        <p>{{ detailsError() }}</p>
+      </div>
+      @if (invalidMovieId()) {
+      <a class="button button-secondary" routerLink="/home">Retour à l’accueil</a>
+      } @else {
+      <button class="button button-secondary" type="button" (click)="retryDetails()">Réessayer</button>
+      }
+    </section>
+    } @else if (movie(); as film) {
+    <section class="movie-hero" [class.no-backdrop]="!film.backdrop_path || backdropFailed()">
+      @if (film.backdrop_path && !backdropFailed()) {
+      <img
+        class="movie-backdrop"
+        [src]="getBackdropUrl(film.backdrop_path)"
+        alt=""
+        (error)="backdropFailed.set(true)"
+      />
+      }
+      <div class="movie-hero-shade" aria-hidden="true"></div>
+
+      <div class="movie-detail-layout page-width">
+        <div class="detail-poster">
+          @if (film.poster_path && !posterFailed()) {
+          <img
+            [src]="getPosterUrl(film.poster_path)"
+            [alt]="'Affiche de ' + film.title"
+            (error)="posterFailed.set(true)"
+          />
+          } @else {
+          <div class="poster-fallback" role="img" [attr.aria-label]="'Affiche indisponible pour ' + film.title">
+            <span aria-hidden="true">LM</span>
+            <small>Affiche indisponible</small>
+          </div>
+          }
+        </div>
+
+        <div class="movie-detail-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> DÉCOUVRIR LE FILM</p>
+          <h1>{{ film.title }}</h1>
+          @if (film.tagline) {
+          <p class="movie-tagline">{{ film.tagline }}</p>
+          }
+          <div class="detail-meta">
+            @if (film.release_date) {
+            <span>{{ film.release_date | date: 'longDate' }}</span>
+            } @if (film.runtime) {
+            <span>{{ film.runtime }} min</span>
+            }
+            <span class="detail-rating"
+              ><span aria-hidden="true">★</span> {{ film.vote_average | number: '1.0-1' }} / 10</span
+            >
+          </div>
+          @if (film.genres.length) {
+          <ul class="genre-list" aria-label="Genres">
+            @for (genre of film.genres; track genre.id) {
+            <li>{{ genre.name }}</li>
+            }
+          </ul>
+          }
+          <div class="overview">
+            <h2>Synopsis</h2>
+            <p>{{ film.overview || 'Synopsis indisponible.' }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-information page-width" aria-label="Informations du film">
+      <div class="information-item">
+        <span>Langue originale</span>
+        <strong>{{ film.original_language || 'Indisponible' }}</strong>
+      </div>
+      <div class="information-item">
+        <span>Statut</span>
+        <strong>{{ film.status || 'Indisponible' }}</strong>
+      </div>
+      <div class="information-item">
+        <span>Budget</span>
+        <strong>{{ film.budget ? (film.budget | currency: 'USD' : 'symbol' : '1.0-0') : 'Indisponible' }}</strong>
+      </div>
+      <div class="information-item">
+        <span>Recettes</span>
+        <strong>{{ film.revenue ? (film.revenue | currency: 'USD' : 'symbol' : '1.0-0') : 'Indisponible' }}</strong>
+      </div>
+    </section>
+
+    @if (film.production_companies.length) {
+    <section class="catalog-section page-width" aria-labelledby="companies-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> À LA PRODUCTION</p>
+          <h2 id="companies-title">Sociétés de production</h2>
+        </div>
+      </div>
+      <div class="company-list">
+        @for (company of film.production_companies; track company.id) {
+        <span>{{ company.name }}</span>
+        }
+      </div>
+    </section>
+    } } @if (!detailsLoading() && !detailsError() && movie()) {
+    <section class="catalog-section page-width" aria-labelledby="cast-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> DEVANT LA CAMÉRA</p>
+          <h2 id="cast-title">Casting & équipe</h2>
+        </div>
+        @if (director()) {
+        <p class="director-credit"><span>Réalisation</span> {{ director() }}</p>
+        }
+      </div>
+
+      @if (creditsLoading()) {
+      <p class="state-message" role="status">Chargement du casting...</p>
+      } @else if (creditsError()) {
+      <div class="state-panel" role="alert">
+        <p>{{ creditsError() }}</p>
+        <button class="button button-secondary" type="button" (click)="retryCredits()">Réessayer</button>
+      </div>
+      } @else if (cast().length === 0) {
+      <p class="state-message" role="status">Aucune information de casting disponible.</p>
+      } @else {
+      <div class="cast-row">
+        @for (member of cast(); track member.id) {
+        <article class="cast-card">
+          <div class="cast-photo">
+            @if (member.profile_path && !failedCastProfiles().has(member.id)) {
+            <img
+              [src]="getProfileUrl(member.profile_path)"
+              [alt]="member.name"
+              loading="lazy"
+              (error)="onCastProfileError(member.id)"
+            />
+            } @else {
+            <div class="cast-fallback" aria-hidden="true">{{ member.name.slice(0, 1) }}</div>
+            }
+          </div>
+          <h3>{{ member.name }}</h3>
+          <p>{{ member.character || 'Rôle indisponible' }}</p>
+        </article>
+        }
+      </div>
+      }
+    </section>
+
+    <section class="catalog-section page-width" aria-labelledby="similar-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> À DÉCOUVRIR AUSSI</p>
+          <h2 id="similar-title">Films similaires</h2>
+        </div>
+      </div>
+
+      @if (similarLoading()) {
+      <p class="state-message" role="status">Chargement des recommandations...</p>
+      } @else if (similarError()) {
+      <div class="state-panel" role="alert">
+        <p>{{ similarError() }}</p>
+        <button class="button button-secondary" type="button" (click)="retrySimilarMovies()">Réessayer</button>
+      </div>
+      } @else if (similarMovies().length === 0) {
+      <p class="state-message" role="status">Aucun film similaire disponible pour le moment.</p>
+      } @else {
+      <div class="movie-grid">
+        @for (similar of similarMovies(); track similar.id) {
+        <app-movie-card [movie]="similar"></app-movie-card>
+        }
+      </div>
+      }
+    </section>
+    }
+  </main>
+</ion-content>
