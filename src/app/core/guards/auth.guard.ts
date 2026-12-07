@@ -5,6 +5,7 @@ import { map, take } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 
+// Houni n5alliou ken utilisateur connecté yod5ol lel route el ma7miya.
 export const authGuard: CanActivateFn = (_route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);

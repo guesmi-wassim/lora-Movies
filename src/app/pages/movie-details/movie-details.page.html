@@ -2,10 +2,14 @@
   <ion-toolbar>
     <div class="details-header-inner">
       <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
-        <span class="brand-mark" aria-hidden="true">LM</span>
-        <span class="brand-name">Lora <span>Movies</span></span>
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
       </a>
-      <a class="back-link" routerLink="/home"><span aria-hidden="true">←</span> Retour au catalogue</a>
+      <nav class="details-actions" aria-label="Liens du film">
+        @if (currentProfile()) {
+        <a class="back-link" routerLink="/favorites">Mes favoris</a>
+        }
+        <a class="back-link" routerLink="/home"><span aria-hidden="true">←</span> Retour au catalogue</a>
+      </nav>
     </div>
   </ion-toolbar>
 </ion-header>
@@ -87,6 +91,26 @@
           <div class="overview">
             <h2>Synopsis</h2>
             <p>{{ film.overview || 'Synopsis indisponible.' }}</p>
+          </div>
+          <div class="favorite-actions">
+            @if (currentProfile()) {
+            <button
+              class="button button-secondary"
+              type="button"
+              [disabled]="favoriteLoading() || favoriteSaving()"
+              (click)="toggleFavorite()"
+            >
+              @if (favoriteLoading()) { Vérification… } @else if (favoriteSaving()) { Mise à jour… } @else if
+              (isFavorite()) { Retirer des favoris } @else { Ajouter aux favoris }
+            </button>
+            } @else {
+            <a class="button button-secondary" routerLink="/login">Connectez-vous pour ajouter aux favoris</a>
+            }
+            @if (favoriteError()) {
+            <p class="favorite-error" role="alert">{{ favoriteError() }}</p>
+            } @if (favoriteMessage()) {
+            <p class="favorite-message" role="status">{{ favoriteMessage() }}</p>
+            }
           </div>
         </div>
       </div>

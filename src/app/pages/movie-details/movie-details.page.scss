@@ -33,29 +33,6 @@
   text-decoration: none;
 }
 
-.brand-mark {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 1px solid rgb(230 181 108 / 58%);
-  border-radius: 50%;
-  color: #e6b56c;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 13px;
-}
-
-.brand-name {
-  color: #f5f2eb;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 19px;
-}
-
-.brand-name span {
-  color: #d7d1c7;
-  font-weight: 400;
-}
-
 .back-link {
   color: #e6b56c;
   font-size: 13px;
@@ -64,6 +41,12 @@
 
 .back-link span {
   margin-right: 7px;
+}
+
+.details-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .details-page {
@@ -222,6 +205,38 @@
   color: #d0cdd0;
   font-size: 14px;
   line-height: 1.8;
+}
+
+.favorite-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.favorite-actions .button {
+  cursor: pointer;
+}
+
+.favorite-actions .button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.favorite-error,
+.favorite-message {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.favorite-error {
+  color: #ff9a9a;
+}
+
+.favorite-message {
+  color: #a7d8ac;
 }
 
 .detail-information {
@@ -496,17 +511,14 @@
     gap: 8px;
   }
 
-  .brand-mark {
-    width: 31px;
-    height: 31px;
-  }
 
-  .brand-name {
-    font-size: 16px;
-  }
 
   .back-link {
     font-size: 11px;
+  }
+
+  .details-actions {
+    gap: 10px;
   }
 
   .movie-detail-layout {

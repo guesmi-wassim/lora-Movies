@@ -1,0 +1,79 @@
+<ion-header>
+  <ion-toolbar class="admin-toolbar">
+    <div class="admin-toolbar-inner">
+      <a class="admin-brand" routerLink="/home" aria-label="Lora Movies, administration">
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
+      </a>
+      <nav class="admin-nav" aria-label="Administration">
+        <a routerLink="/admin">Tableau de bord</a>
+        <a routerLink="/admin/movies">Films</a>
+        <a routerLink="/admin/users">Utilisateurs</a>
+      </nav>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="admin-page">
+  <main class="admin-content">
+    <p class="admin-eyebrow">CATALOGUE</p>
+    <h1>Gestion des films</h1>
+    <p class="admin-intro">Ajoutez un film depuis TMDB avec son identifiant ou retirez-le du catalogue.</p>
+
+    <section class="admin-panel" aria-labelledby="add-movie-title">
+      <h2 id="add-movie-title">Ajouter un film TMDB</h2>
+      <form class="admin-form" [formGroup]="form" (ngSubmit)="addMovie()" novalidate>
+        <label class="admin-field">
+          Identifiant du film
+          <input type="number" formControlName="movieId" min="1" step="1" inputmode="numeric" />
+        </label>
+        <button class="admin-button" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Ajout en cours…' : 'Récupérer et ajouter' }}
+        </button>
+      </form>
+      @if (form.controls.movieId.touched && form.controls.movieId.invalid) {
+      <p class="admin-error" role="alert">Entrez un identifiant TMDB entier supérieur à zéro.</p>
+      } @if (errorMessage()) {
+      <p class="admin-error" role="alert">{{ errorMessage() }}</p>
+      } @if (successMessage()) {
+      <p class="admin-message" role="status">{{ successMessage() }}</p>
+      }
+    </section>
+
+    <section class="admin-panel" aria-labelledby="movie-list-title">
+      <h2 id="movie-list-title">Films enregistrés</h2>
+      @if (loading()) {
+      <p class="admin-muted" role="status">Chargement des films…</p>
+      } @else if (movies().length === 0) {
+      <p class="admin-muted">Aucun film n’a encore été ajouté.</p>
+      } @else {
+      <div class="admin-list">
+        @for (movie of movies(); track movie.movieId) {
+        <article class="admin-movie">
+          @if (getPosterUrl(movie.posterPath); as posterUrl) {
+          <img class="admin-movie-poster" [src]="posterUrl" [alt]="'Affiche de ' + movie.title" />
+          } @else {
+          <div
+            class="admin-movie-poster"
+            role="img"
+            [attr.aria-label]="'Affiche indisponible pour ' + movie.title"
+          ></div>
+          }
+          <div class="admin-movie-info">
+            <h3>{{ movie.title }}</h3>
+            <p>TMDB #{{ movie.movieId }} · {{ movie.releaseDate || 'Date inconnue' }} · ★ {{ movie.voteAverage }}</p>
+          </div>
+          <button
+            class="admin-button secondary"
+            type="button"
+            [disabled]="deletingMovieId() === movie.movieId"
+            (click)="deleteMovie(movie)"
+          >
+            {{ deletingMovieId() === movie.movieId ? 'Suppression…' : 'Supprimer' }}
+          </button>
+        </article>
+        }
+      </div>
+      }
+    </section>
+  </main>
+</ion-content>

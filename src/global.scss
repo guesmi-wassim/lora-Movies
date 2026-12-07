@@ -35,3 +35,18 @@ body {
 a {
   color: inherit;
 }
+
+.platform-logo {
+  display: block;
+  width: clamp(120px, 16vw, 180px);
+  height: 58px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+@media (max-width: 480px) {
+  .platform-logo {
+    width: 138px;
+    height: 48px;
+  }
+}

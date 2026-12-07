@@ -1,0 +1,106 @@
+<ion-header class="profile-header" [translucent]="false">
+  <ion-toolbar>
+    <div class="profile-header-inner">
+      <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
+      </a>
+      <nav class="profile-nav" aria-label="Navigation du profil">
+        <a routerLink="/favorites">Mes favoris</a>
+        <a routerLink="/matching">Matching</a>
+        <a routerLink="/home">Retour au catalogue</a>
+      </nav>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="profile-page">
+    <section class="profile-container">
+      <p class="eyebrow"><span aria-hidden="true"></span> VOTRE ESPACE</p>
+      <h1>Mon profil</h1>
+
+      @if (loading()) {
+      <p class="state-message" role="status">Chargement du profil...</p>
+      } @else if (errorMessage() && !profile()) {
+      <div class="state-panel" role="alert">{{ errorMessage() }}</div>
+      } @else if (profile(); as user) {
+      <section class="profile-summary" aria-label="Informations du compte">
+        <div class="profile-avatar">
+          @if (user.photoUrl && !imageFailed()) {
+          <img [src]="user.photoUrl" alt="Photo de profil" (error)="imageFailed.set(true)" />
+          } @else {
+          <span>{{ getInitials(user) }}</span>
+          }
+        </div>
+        <div>
+          <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+          <p>{{ user.email }}</p>
+        </div>
+      </section>
+
+      <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
+        <div class="form-grid">
+          <label class="profile-field">
+            <span>Prénom</span>
+            <input type="text" formControlName="firstName" autocomplete="given-name" />
+            @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+            <small class="field-error">Entrez un prénom de 1 à 60 caractères.</small>
+            }
+          </label>
+
+          <label class="profile-field">
+            <span>Nom</span>
+            <input type="text" formControlName="lastName" autocomplete="family-name" />
+            @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+            <small class="field-error">Entrez un nom de 1 à 60 caractères.</small>
+            }
+          </label>
+
+          <label class="profile-field">
+            <span>Âge</span>
+            <input type="number" formControlName="age" min="1" max="120" step="1" />
+            @if (form.controls.age.touched && form.controls.age.invalid) {
+            <small class="field-error">L’âge doit être un nombre entier entre 1 et 120.</small>
+            }
+          </label>
+
+          <label class="profile-field profile-photo-field">
+            <span>URL de la photo (facultatif)</span>
+            <input type="url" formControlName="photoUrl" placeholder="https://exemple.com/photo.jpg" />
+            <small>Utilisez un lien HTTPS direct. Laissez vide pour supprimer la photo.</small>
+            @if (form.controls.photoUrl.touched && form.controls.photoUrl.invalid) {
+            <small class="field-error">Entrez une URL HTTPS valide de 2048 caractères maximum.</small>
+            }
+          </label>
+        </div>
+
+        <label class="matching-option">
+          <input type="checkbox" formControlName="matchingEnabled" />
+          <span>
+            <strong>Show me in movie matching</strong>
+            <small>
+              Votre prénom, nom, photo et favoris seront accessibles aux utilisateurs connectés actifs pour calculer
+              les correspondances. Votre e-mail, âge, rôle et statut du compte ne seront pas partagés.
+            </small>
+          </span>
+        </label>
+
+        @if (errorMessage()) {
+        <p class="form-message form-error" role="alert">{{ errorMessage() }}</p>
+        } @if (successMessage()) {
+        <p class="form-message form-success" role="status">{{ successMessage() }}</p>
+        }
+
+        <div class="form-actions">
+          <button class="button button-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+          </button>
+          <button class="button button-secondary" type="button" [disabled]="saving()" (click)="cancelChanges()">
+            Annuler
+          </button>
+        </div>
+      </form>
+      }
+    </section>
+  </main>
+</ion-content>

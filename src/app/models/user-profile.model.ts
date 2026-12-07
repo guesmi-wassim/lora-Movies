@@ -1,15 +1,26 @@
 import type { Timestamp } from 'firebase/firestore';
 
+// Houni nwasfou profil utilisateur w les donnees elli tetb3ath waqt tasjil compte.
 export interface UserProfile {
   uid: string;
   firstName: string;
   lastName: string;
   age: number;
   email: string;
-  role: 'user';
+  role: 'user' | 'admin';
   isActive: boolean;
+  photoUrl?: string | null;
+  matchingEnabled?: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+export interface ProfileUpdateData {
+  firstName: string;
+  lastName: string;
+  age: number;
+  photoUrl: string | null;
+  matchingEnabled: boolean;
 }
 
 export interface RegisterData {

@@ -1,0 +1,53 @@
+<ion-header>
+  <ion-toolbar class="admin-toolbar">
+    <div class="admin-toolbar-inner">
+      <a class="admin-brand" routerLink="/home" aria-label="Lora Movies, administration">
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
+      </a>
+      <nav class="admin-nav" aria-label="Administration">
+        <a routerLink="/admin">Tableau de bord</a>
+        <a routerLink="/admin/movies">Films</a>
+        <a routerLink="/admin/users">Utilisateurs</a>
+      </nav>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="admin-page">
+  <main class="admin-content">
+    <p class="admin-eyebrow">ESPACE SÉCURISÉ</p>
+    <h1>Administration</h1>
+    <p class="admin-intro">Suivez l’activité de Lora Movies et gérez ses contenus et ses comptes.</p>
+
+    @if (loading()) {
+    <p class="admin-muted" role="status">Chargement des statistiques…</p>
+    } @else if (errorMessage()) {
+    <p class="admin-error" role="alert">{{ errorMessage() }}</p>
+    <button class="admin-button secondary" type="button" (click)="loadStats()">Réessayer</button>
+    } @else if (stats(); as summary) {
+    <section class="admin-stats" aria-label="Statistiques">
+      <article class="admin-stat">
+        <span>Utilisateurs inscrits</span>
+        <strong>{{ summary.totalUsers }}</strong>
+      </article>
+      <article class="admin-stat">
+        <span>Films dans Firestore</span>
+        <strong>{{ summary.totalMovies }}</strong>
+      </article>
+      <article class="admin-stat">
+        <span>Comptes actifs</span>
+        <strong>{{ summary.activeUsers }}</strong>
+      </article>
+    </section>
+    }
+
+    <section class="admin-panel">
+      <h2>Gestion</h2>
+      <p class="admin-intro">Gérez les films catalogués et l’état des comptes depuis les pages d’administration.</p>
+      <nav class="admin-actions" aria-label="Outils d’administration">
+        <a class="admin-button" routerLink="/admin/movies">Gérer les films</a>
+        <a class="admin-button secondary" routerLink="/admin/users">Gérer les utilisateurs</a>
+      </nav>
+    </section>
+  </main>
+</ion-content>

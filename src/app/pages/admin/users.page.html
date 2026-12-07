@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar class="admin-toolbar">
+    <div class="admin-toolbar-inner">
+      <a class="admin-brand" routerLink="/home" aria-label="Lora Movies, administration">
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
+      </a>
+      <nav class="admin-nav" aria-label="Administration">
+        <a routerLink="/admin">Tableau de bord</a>
+        <a routerLink="/admin/movies">Films</a>
+        <a routerLink="/admin/users">Utilisateurs</a>
+      </nav>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="admin-page">
+  <main class="admin-content">
+    <p class="admin-eyebrow">COMPTES</p>
+    <h1>Gestion des utilisateurs</h1>
+    <p class="admin-intro">Consultez les profils et activez ou désactivez leur accès.</p>
+
+    @if (errorMessage()) {
+    <p class="admin-error" role="alert">{{ errorMessage() }}</p>
+    } @if (successMessage()) {
+    <p class="admin-message" role="status">{{ successMessage() }}</p>
+    }
+
+    <section class="admin-panel" aria-labelledby="users-title">
+      <h2 id="users-title">Utilisateurs inscrits</h2>
+      @if (loading()) {
+      <p class="admin-muted" role="status">Chargement des utilisateurs…</p>
+      } @else if (users().length === 0) {
+      <p class="admin-muted">Aucun utilisateur trouvé.</p>
+      } @else {
+      <div class="admin-list">
+        @for (user of users(); track user.uid) {
+        <article class="admin-user">
+          <div class="admin-user-info">
+            <h3>{{ user.firstName }} {{ user.lastName }}</h3>
+            <p>{{ user.email }}</p>
+            @if (user.role === 'admin') {
+            <p class="admin-status">Administrateur</p>
+            }
+            <p class="admin-status" [class.inactive]="!user.isActive">
+              {{ user.isActive ? 'Compte actif' : 'Compte désactivé' }}
+            </p>
+          </div>
+          @if (user.role === 'user') {
+          <button
+            class="admin-button secondary"
+            type="button"
+            [disabled]="updatingUid() === user.uid || user.uid === currentUid"
+            (click)="setUserActive(user)"
+          >
+            {{ updatingUid() === user.uid ? 'Mise à jour…' : user.isActive ? 'Désactiver' : 'Réactiver' }}
+          </button>
+          }
+        </article>
+        }
+      </div>
+      }
+    </section>
+  </main>
+</ion-content>

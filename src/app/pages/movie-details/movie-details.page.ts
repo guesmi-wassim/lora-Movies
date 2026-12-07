@@ -8,7 +8,10 @@ import { finalize } from 'rxjs';
 import type { Subscription } from 'rxjs';
 
 import type { CastMember, MovieCredits, MovieDetails, MovieListResponse } from '../../models/movie.model';
+import type { UserProfile } from '../../models/user-profile.model';
 import { MovieCardComponent } from '../../shared/components/movie-card/movie-card.component';
+import { AuthService } from '../../services/auth.service';
+import { FavoriteService } from '../../services/favorite.service';
 import { TmdbService } from '../../services/tmdb.service';
 
 // Houni njibou tafasil el film, el casting w les films elli ychabhou.
@@ -21,6 +24,8 @@ import { TmdbService } from '../../services/tmdb.service';
 export class MovieDetailsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly authService = inject(AuthService);
+  private readonly favoriteService = inject(FavoriteService);
   private readonly tmdbService = inject(TmdbService);
 
   private detailsRequest: Subscription | null = null;
@@ -42,8 +47,31 @@ export class MovieDetailsPage implements OnInit {
   readonly backdropFailed = signal(false);
   readonly posterFailed = signal(false);
   readonly failedCastProfiles = signal<Set<number>>(new Set());
+  readonly currentProfile = signal<UserProfile | null>(null);
+  readonly favoriteLoading = signal(false);
+  readonly favoriteSaving = signal(false);
+  readonly isFavorite = signal(false);
+  readonly favoriteError = signal<string | null>(null);
+  readonly favoriteMessage = signal<string | null>(null);
+  private favoriteStatusRequest = 0;
 
   ngOnInit(): void {
+    this.authService
+      .observeAuthState()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((profile) => {
+        this.currentProfile.set(profile);
+        const movie = this.movie();
+        if (profile && movie) {
+          void this.loadFavoriteStatus(movie.id);
+        } else {
+          this.favoriteStatusRequest++;
+          this.favoriteLoading.set(false);
+          this.isFavorite.set(false);
+          this.favoriteError.set(null);
+        }
+      });
+
     // Houni netba3ou id mta3 el film w njibou les 3 naw3 mta3 les données.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const movieId = Number(params.get('id'));
@@ -73,6 +101,35 @@ export class MovieDetailsPage implements OnInit {
 
   retrySimilarMovies(): void {
     this.loadSimilarMovies();
+  }
+
+  // Houni nzidou wala nfaskhou film men favoris mta3 compte connecté.
+  async toggleFavorite(): Promise<void> {
+    const movie = this.movie();
+    if (!this.currentProfile() || !movie || this.favoriteSaving()) {
+      return;
+    }
+
+    this.favoriteError.set(null);
+    this.favoriteMessage.set(null);
+    this.favoriteSaving.set(true);
+    try {
+      if (this.isFavorite()) {
+        await this.favoriteService.removeFavorite(movie.id);
+        this.isFavorite.set(false);
+        this.favoriteMessage.set('Le film a été retiré de vos favoris.');
+      } else {
+        const added = await this.favoriteService.addFavorite(movie);
+        this.isFavorite.set(true);
+        this.favoriteMessage.set(
+          added ? 'Le film a été ajouté à vos favoris.' : 'Ce film figure déjà dans vos favoris.',
+        );
+      }
+    } catch (error: unknown) {
+      this.favoriteError.set(error instanceof Error ? error.message : 'Impossible de modifier vos favoris.');
+    } finally {
+      this.favoriteSaving.set(false);
+    }
   }
 
   getBackdropUrl(path: string): string {
@@ -134,6 +191,9 @@ export class MovieDetailsPage implements OnInit {
           }
 
           this.movie.set(movie);
+          if (this.currentProfile()) {
+            void this.loadFavoriteStatus(movie.id);
+          }
         },
         error: (error: unknown) => {
           this.movie.set(null);
@@ -144,6 +204,28 @@ export class MovieDetailsPage implements OnInit {
       });
   }
 
+  // Houni nthabtou ken film deja mawjoud fi favoris 9bal ma nwarriw bouton.
+  private async loadFavoriteStatus(movieId: number): Promise<void> {
+    const requestId = ++this.favoriteStatusRequest;
+    this.favoriteLoading.set(true);
+    this.favoriteError.set(null);
+    try {
+      const isFavorite = await this.favoriteService.isFavorite(movieId);
+      if (requestId === this.favoriteStatusRequest && this.currentMovieId === movieId) {
+        this.isFavorite.set(isFavorite);
+      }
+    } catch (error: unknown) {
+      if (requestId === this.favoriteStatusRequest && this.currentMovieId === movieId) {
+        this.favoriteError.set(error instanceof Error ? error.message : 'Impossible de vérifier ce favori.');
+      }
+    } finally {
+      if (requestId === this.favoriteStatusRequest) {
+        this.favoriteLoading.set(false);
+      }
+    }
+  }
+
+  // Houni njibou casting w equipe technique men TMDB.
   private loadCredits(): void {
     // Houni n7addou 3dad el acteurs w nal9aw el réalisateur fel équipe.
     if (this.currentMovieId === null) {
@@ -177,6 +259,7 @@ export class MovieDetailsPage implements OnInit {
       });
   }
 
+  // Houni njibou films okhrin elli ychabhou lel film ma7loul.
   private loadSimilarMovies(): void {
     if (this.currentMovieId === null) {
       return;
@@ -207,6 +290,7 @@ export class MovieDetailsPage implements OnInit {
     this.creditsRequest?.unsubscribe();
     this.similarRequest?.unsubscribe();
     this.currentMovieId = null;
+    this.favoriteStatusRequest++;
     this.movie.set(null);
     this.cast.set([]);
     this.director.set(null);
@@ -221,5 +305,10 @@ export class MovieDetailsPage implements OnInit {
     this.backdropFailed.set(false);
     this.posterFailed.set(false);
     this.failedCastProfiles.set(new Set());
+    this.favoriteLoading.set(false);
+    this.favoriteSaving.set(false);
+    this.isFavorite.set(false);
+    this.favoriteError.set(null);
+    this.favoriteMessage.set(null);
   }
 }

@@ -6,10 +6,12 @@ import { IonContent, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 
 import { AuthService } from '../../services/auth.service';
 
+// Houni nthabtou elli l'age nombre kemel 9bal ma nsajlou compte.
 function wholeNumberValidator(control: AbstractControl): ValidationErrors | null {
   return Number.isInteger(control.value) ? null : { wholeNumber: true };
 }
 
+// Houni n9arnou les deux mots de passe bech yet9ablou.
 export function matchingPasswordsValidator(control: AbstractControl): ValidationErrors | null {
   const password = control.get('password')?.value;
   const confirmation = control.get('confirmPassword')?.value;
@@ -17,6 +19,7 @@ export function matchingPasswordsValidator(control: AbstractControl): Validation
   return password === confirmation ? null : { passwordsDoNotMatch: true };
 }
 
+// Houni nsayrou formulaire inscription w validation mta3 les champs.
 @Component({
   selector: 'app-register',
   templateUrl: './register.page.html',
@@ -47,6 +50,7 @@ export class RegisterPage {
     this.showPassword.update((visible) => !visible);
   }
 
+  // Houni nsajlou compte w ba3d nwaslou utilisateur lel accueil.
   async submit(): Promise<void> {
     this.errorMessage.set(null);
     if (this.form.invalid) {

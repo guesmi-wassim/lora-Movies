@@ -2,15 +2,19 @@
   <ion-toolbar>
     <div class="header-inner">
       <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
-        <span class="brand-mark" aria-hidden="true">LM</span>
-        <span class="brand-name">Lora <span>Movies</span></span>
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
       </a>
 
       <nav class="main-nav" aria-label="Navigation principale">
         <a class="nav-link active" routerLink="/home" aria-current="page">Accueil</a>
         <a class="nav-link" href="#about">À propos</a>
         @if (currentProfile(); as profile) {
-        <span class="nav-link">{{ profile.firstName }}</span>
+        <a class="nav-link" routerLink="/profile">Mon profil</a>
+        <a class="nav-link" routerLink="/favorites">Mes favoris</a>
+        <a class="nav-link" routerLink="/matching">Matching</a>
+        @if (profile.role === 'admin') {
+        <a class="nav-link" routerLink="/admin">Espace admin</a>
+        }
         <button class="nav-link auth-nav-button" type="button" [disabled]="logoutLoading()" (click)="logout()">
           {{ logoutLoading() ? 'Déconnexion…' : 'Déconnexion' }}
         </button>
@@ -315,8 +319,7 @@
 
     <footer class="site-footer page-width">
       <a class="brand footer-brand" routerLink="/home">
-        <span class="brand-mark" aria-hidden="true">LM</span>
-        <span class="brand-name">Lora <span>Movies</span></span>
+        <img class="platform-logo footer-logo" src="assets/images/lora-movies-logo.png" alt="Lora Movies" />
       </a>
       <span>Une nouvelle histoire commence ici.</span>
       <span class="footer-year">© 2026 Lora Movies</span>

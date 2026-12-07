@@ -10,15 +10,16 @@ import {
   signOut,
 } from 'firebase/auth';
 import type { User } from 'firebase/auth';
-import { Timestamp, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { Timestamp, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import type { DocumentData } from 'firebase/firestore';
 import { Observable, catchError, from, map, of, shareReplay, switchMap } from 'rxjs';
 
-import type { RegisterData, UserProfile } from '../models/user-profile.model';
+import type { ProfileUpdateData, RegisterData, UserProfile } from '../models/user-profile.model';
 import { auth, db } from '../core/firebase';
 
 export class AuthServiceError extends Error {}
 
+// Houni nsayrou tasjil, connexion w profil mta3 utilisateur b Firebase.
 @Injectable({
   providedIn: 'root',
 })
@@ -36,6 +37,7 @@ export class AuthService {
     return unsubscribe;
   }).pipe(shareReplay({ bufferSize: 1, refCount: true }));
 
+  // Houni nsajlou compte Firebase w ba3d n7afdhoulou profil fi Firestore.
   async register(data: RegisterData): Promise<UserProfile> {
     await this.ensurePersistence('register');
     const email = data.email.trim();
@@ -55,6 +57,7 @@ export class AuthService {
       email,
       role: 'user',
       isActive: true,
+      matchingEnabled: false,
     };
 
     try {
@@ -79,6 +82,7 @@ export class AuthService {
     return { ...profile, createdAt: now, updatedAt: now };
   }
 
+  // Houni n7ellou session w nthabtou elli profil utilisateur actif.
   async login(email: string, password: string): Promise<UserProfile> {
     await this.ensurePersistence('login');
 
@@ -100,6 +104,7 @@ export class AuthService {
     }
   }
 
+  // Houni nsakrou session Firebase mta3 utilisateur.
   async logout(): Promise<void> {
     try {
       await signOut(auth);
@@ -108,10 +113,49 @@ export class AuthService {
     }
   }
 
+  // Houni nbadlou ken les champs elli l'firestore ysam7 bihom lel utilisateur.
+  async updateProfile(data: ProfileUpdateData): Promise<void> {
+    const user = auth.currentUser;
+    if (!user) {
+      throw new AuthServiceError('Connectez-vous pour modifier votre profil.');
+    }
+
+    const firstName = data.firstName.trim();
+    const lastName = data.lastName.trim();
+    const photoUrl = data.photoUrl?.trim() || null;
+    if (
+      firstName.length === 0 ||
+      firstName.length > 60 ||
+      lastName.length === 0 ||
+      lastName.length > 60 ||
+      !Number.isInteger(data.age) ||
+      data.age < 1 ||
+      data.age > 120 ||
+      typeof data.matchingEnabled !== 'boolean' ||
+      (photoUrl !== null && (photoUrl.length > 2048 || !/^https:\/\/\S+$/i.test(photoUrl)))
+    ) {
+      throw new AuthServiceError('Vérifiez les informations saisies puis réessayez.');
+    }
+
+    try {
+      await updateDoc(doc(db, 'users', user.uid), {
+        firstName,
+        lastName,
+        age: data.age,
+        photoUrl,
+        matchingEnabled: data.matchingEnabled,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error: unknown) {
+      throw new AuthServiceError(this.getFirebaseErrorMessage(error, 'profile'));
+    }
+  }
+
   getCurrentUser(): User | null {
     return auth.currentUser;
   }
 
+  // Houni njibou profil Firestore w nthabtou men champs mte3ou.
   async getUserProfile(uid = this.getCurrentUser()?.uid): Promise<UserProfile | null> {
     if (!uid) {
       return null;
@@ -130,6 +174,7 @@ export class AuthService {
     return data;
   }
 
+  // Houni netba3ou session w nraj3ou profil ken l'compte mazelt actif.
   observeAuthState(): Observable<UserProfile | null> {
     return this.authState$.pipe(
       switchMap((user) => {
@@ -157,6 +202,7 @@ export class AuthService {
     );
   }
 
+  // Houni n7adhrou persistence locale 9bal inscription wala connexion.
   private async ensurePersistence(action: 'register' | 'login'): Promise<void> {
     try {
       this.persistenceReady ??= setPersistence(auth, browserLocalPersistence);
@@ -167,6 +213,7 @@ export class AuthService {
     }
   }
 
+  // Houni nvalidiw structure profil elli raj3et men Firestore.
   private isUserProfile(data: DocumentData, uid: string): data is UserProfile {
     return (
       data['uid'] === uid &&
@@ -174,13 +221,16 @@ export class AuthService {
       typeof data['lastName'] === 'string' &&
       typeof data['age'] === 'number' &&
       typeof data['email'] === 'string' &&
-      data['role'] === 'user' &&
+      (data['role'] === 'user' || data['role'] === 'admin') &&
       typeof data['isActive'] === 'boolean' &&
+      (!('photoUrl' in data) || data['photoUrl'] === null || typeof data['photoUrl'] === 'string') &&
+      (!('matchingEnabled' in data) || typeof data['matchingEnabled'] === 'boolean') &&
       data['createdAt'] instanceof Timestamp &&
       data['updatedAt'] instanceof Timestamp
     );
   }
 
+  // Houni nbadlou erreur Firebase b message ma fhemtou utilisateur.
   private getFirebaseErrorMessage(error: unknown, action: 'register' | 'login' | 'logout' | 'profile'): string {
     if (!(error instanceof FirebaseError)) {
       return action === 'profile'

@@ -1,0 +1,72 @@
+<ion-header class="favorites-header" [translucent]="false">
+  <ion-toolbar>
+    <div class="favorites-header-inner">
+      <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
+      </a>
+      <a class="back-link" routerLink="/home"><span aria-hidden="true">←</span> Retour au catalogue</a>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="favorites-page">
+    <section class="page-width">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> VOTRE SÉLECTION</p>
+          <h1>Mes favoris</h1>
+        </div>
+        <a class="button button-secondary" routerLink="/home">Découvrir des films</a>
+      </div>
+
+      @if (loading()) {
+      <p class="state-message" role="status" aria-busy="true">Chargement de vos favoris...</p>
+      } @else if (error()) {
+      <div class="state-panel" role="alert">
+        <p>{{ error() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadFavorites()">Réessayer</button>
+      </div>
+      } @else if (favorites().length === 0) {
+      <div class="empty-state">
+        <h2>Votre liste est encore vide</h2>
+        <p>Ajoutez des films à vos favoris depuis leur page de détails.</p>
+        <a class="button button-secondary" routerLink="/home">Parcourir les films</a>
+      </div>
+      } @else {
+      <div class="favorite-grid">
+        @for (favorite of favorites(); track favorite.movieId) {
+        <article class="favorite-card">
+          <a
+            class="favorite-poster"
+            [routerLink]="['/movies', favorite.movieId]"
+            [attr.aria-label]="'Voir ' + favorite.title"
+          >
+            @if (favorite.posterPath) {
+            <img [src]="getPosterUrl(favorite.posterPath)" [alt]="'Affiche de ' + favorite.title" loading="lazy" />
+            } @else {
+            <span class="poster-fallback" aria-label="Affiche indisponible">LM</span>
+            }
+          </a>
+          <div class="favorite-copy">
+            <a class="favorite-title" [routerLink]="['/movies', favorite.movieId]">{{ favorite.title }}</a>
+            <p class="favorite-meta">
+              @if (favorite.releaseDate) { {{ favorite.releaseDate | date: 'yyyy' }} }
+              <span><span aria-hidden="true">★</span> {{ favorite.voteAverage | number: '1.0-1' }} / 10</span>
+            </p>
+            <button
+              class="remove-button"
+              type="button"
+              [disabled]="removingId() === favorite.movieId"
+              (click)="removeFavorite(favorite.movieId)"
+            >
+              {{ removingId() === favorite.movieId ? 'Suppression…' : 'Retirer des favoris' }}
+            </button>
+          </div>
+        </article>
+        }
+      </div>
+      }
+    </section>
+  </main>
+</ion-content>
