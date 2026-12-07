@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
@@ -11,6 +11,7 @@ import type { Subscription } from 'rxjs';
 
 import type { Movie, MovieGenre, MovieListResponse } from '../../models/movie.model';
 import { MovieCardComponent } from '../../shared/components/movie-card/movie-card.component';
+import { AuthService } from '../../services/auth.service';
 import { TmdbService } from '../../services/tmdb.service';
 
 // Houni nsayrou el accueil, les listes mta3 TMDB w filtres el recherche.
@@ -27,6 +28,7 @@ interface CatalogFilters {
 })
 export class HomePage implements OnInit {
   private readonly tmdbService = inject(TmdbService);
+  private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly catalogFilters = new Subject<CatalogFilters>();
   private activeFilters: CatalogFilters = { query: '', genreId: null };
@@ -62,6 +64,10 @@ export class HomePage implements OnInit {
   readonly trendingError = signal<string | null>(null);
   readonly popularError = signal<string | null>(null);
   readonly topRatedError = signal<string | null>(null);
+  readonly currentProfile = toSignal(this.authService.observeAuthState(), { initialValue: null });
+  readonly logoutLoading = signal(false);
+  readonly logoutError = signal<string | null>(null);
+  readonly sessionError = this.authService.sessionError;
 
   ngOnInit(): void {
     // Houni njibou les sections w nestannaw chwaya ba3d kol taghyir fel recherche.
@@ -79,6 +85,19 @@ export class HomePage implements OnInit {
     this.loadGenres();
     this.loadPopularMovies();
     this.loadTopRatedMovies();
+  }
+
+  async logout(): Promise<void> {
+    this.logoutLoading.set(true);
+    this.logoutError.set(null);
+
+    try {
+      await this.authService.logout();
+    } catch (error: unknown) {
+      this.logoutError.set(error instanceof Error ? error.message : 'La déconnexion a échoué. Réessayez.');
+    } finally {
+      this.logoutLoading.set(false);
+    }
   }
 
   // Houni njibou les tendances w n7ottou awal film fel bannière.

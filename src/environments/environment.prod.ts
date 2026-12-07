@@ -1,5 +1,5 @@
 // Houni configuration TMDB mta3 version elli bech tetnachar.
-import { tmdbConfig } from './tmdb-config.generated';
+import { tmdbConfig } from './app-config.generated';
 
 export const environment = {
   production: true,
