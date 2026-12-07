@@ -172,7 +172,7 @@ export class MatchingService {
 
       const matchingEnabled = profile.matchingEnabled === true;
       await this.syncPublicProfile(uid, profile);
-      const ownFavorites = await this.favoriteService.getFavorites();
+      const ownFavorites = await firstValueFrom(this.favoriteService.observeFavorites());
       if (ownFavorites.length === 0) {
         return { matches: [], matchingEnabled, profileIncomplete: true, skippedProfiles: 0 };
       }

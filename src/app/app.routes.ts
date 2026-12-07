@@ -15,11 +15,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/movie-details/movie-details.page').then((page) => page.MovieDetailsPage),
   },
   {
-    path: 'favorites',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/favorites/favorites.page').then((page) => page.FavoritesPage),
-  },
-  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/profile/profile.page').then((page) => page.ProfilePage),
@@ -28,6 +23,11 @@ export const routes: Routes = [
     path: 'matching',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/matching/matching.page').then((page) => page.MatchingPage),
+  },
+  {
+    path: 'favorites',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/favorites/favorites.page').then((page) => page.FavoritesPage),
   },
   {
     path: 'login',

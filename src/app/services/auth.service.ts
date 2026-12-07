@@ -19,6 +19,19 @@ import { auth, db } from '../core/firebase';
 
 export class AuthServiceError extends Error {}
 
+function isValidPhotoUrl(value: string | null): boolean {
+  if (value === null) {
+    return true;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !!url.hostname && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 // Houni nsayrou tasjil, connexion w profil mta3 utilisateur b Firebase.
 @Injectable({
   providedIn: 'root',
@@ -132,7 +145,8 @@ export class AuthService {
       data.age < 1 ||
       data.age > 120 ||
       typeof data.matchingEnabled !== 'boolean' ||
-      (photoUrl !== null && (photoUrl.length > 2048 || !/^https:\/\/\S+$/i.test(photoUrl)))
+      (photoUrl !== null && photoUrl.length > 2048) ||
+      !isValidPhotoUrl(photoUrl)
     ) {
       throw new AuthServiceError('Vérifiez les informations saisies puis réessayez.');
     }
@@ -222,8 +236,8 @@ export class AuthService {
       typeof data['age'] === 'number' &&
       typeof data['email'] === 'string' &&
       (data['role'] === 'user' || data['role'] === 'admin') &&
-      typeof data['isActive'] === 'boolean' &&
       (!('photoUrl' in data) || data['photoUrl'] === null || typeof data['photoUrl'] === 'string') &&
+      typeof data['isActive'] === 'boolean' &&
       (!('matchingEnabled' in data) || typeof data['matchingEnabled'] === 'boolean') &&
       data['createdAt'] instanceof Timestamp &&
       data['updatedAt'] instanceof Timestamp

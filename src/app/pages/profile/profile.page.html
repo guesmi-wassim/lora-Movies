@@ -1,11 +1,8 @@
-<ion-header class="profile-header" [translucent]="false">
-  <ion-toolbar>
-    <div class="profile-header-inner">
-      <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
-        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
-      </a>
-      <nav class="profile-nav" aria-label="Navigation du profil">
-        <a routerLink="/favorites">Mes favoris</a>
+<ion-header>
+  <ion-toolbar class="auth-toolbar">
+    <div class="auth-toolbar-inner">
+      <a class="auth-brand" routerLink="/home">Lora <span>Movies</span></a>
+      <nav class="auth-home-link">
         <a routerLink="/matching">Matching</a>
         <a routerLink="/home">Retour au catalogue</a>
       </nav>
@@ -13,94 +10,107 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <main class="profile-page">
-    <section class="profile-container">
-      <p class="eyebrow"><span aria-hidden="true"></span> VOTRE ESPACE</p>
-      <h1>Mon profil</h1>
+<ion-content class="auth-page">
+  <main class="auth-content">
+    <section class="auth-card profile-card" aria-labelledby="profile-title">
+      <p class="auth-eyebrow">Votre espace cinéma</p>
+      <h1 id="profile-title">Mon profil</h1>
+      <p class="auth-intro">Modifiez vos informations personnelles et le lien de votre photo de profil.</p>
 
-      @if (loading()) {
-      <p class="state-message" role="status">Chargement du profil...</p>
-      } @else if (errorMessage() && !profile()) {
-      <div class="state-panel" role="alert">{{ errorMessage() }}</div>
-      } @else if (profile(); as user) {
-      <section class="profile-summary" aria-label="Informations du compte">
-        <div class="profile-avatar">
-          @if (user.photoUrl && !imageFailed()) {
-          <img [src]="user.photoUrl" alt="Photo de profil" (error)="imageFailed.set(true)" />
-          } @else {
-          <span>{{ getInitials(user) }}</span>
+      <div class="profile-photo">
+        @if (photoUrl()) {
+        <img [src]="photoUrl()" alt="Photo de profil" referrerpolicy="no-referrer" />
+        } @else {
+        <span aria-hidden="true">{{ profile()?.firstName?.slice(0, 1) || 'L' }}</span>
+        }
+      </div>
+
+      <form class="photo-url-form" [formGroup]="photoForm" (ngSubmit)="savePhotoUrl()" novalidate>
+        <label class="auth-field">
+          URL de la photo
+          <input
+            type="url"
+            formControlName="photoUrl"
+            autocomplete="url"
+            placeholder="https://exemple.com/photo.jpg"
+            [readonly]="photoSaving()"
+          />
+          @if (photoForm.controls.photoUrl.touched && photoForm.controls.photoUrl.hasError('invalidPhotoUrl')) {
+          <span class="auth-field-error">Entrez une URL HTTPS valide.</span>
+          } @if (photoForm.controls.photoUrl.touched && photoForm.controls.photoUrl.hasError('maxlength')) {
+          <span class="auth-field-error">L’URL ne peut pas dépasser 2048 caractères.</span>
+          } @if (photoForm.controls.photoUrl.touched && photoForm.controls.photoUrl.hasError('required')) {
+          <span class="auth-field-error">Entrez une URL avant de l’enregistrer.</span>
           }
+        </label>
+        <div class="photo-actions">
+          <button class="auth-submit" type="submit" [disabled]="photoSaving() || photoForm.invalid">
+            {{ photoSaving() ? 'Enregistrement…' : 'Enregistrer la photo' }}
+          </button>
+          <button
+            class="photo-remove"
+            type="button"
+            [disabled]="photoSaving() || !photoUrl()"
+            (click)="removePhotoUrl()"
+          >
+            Supprimer la photo
+          </button>
         </div>
-        <div>
-          <h2>{{ user.firstName }} {{ user.lastName }}</h2>
-          <p>{{ user.email }}</p>
-        </div>
-      </section>
+        @if (photoError()) {
+        <p class="auth-error" role="alert">{{ photoError() }}</p>
+        }
+      </form>
 
-      <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
-        <div class="form-grid">
-          <label class="profile-field">
-            <span>Prénom</span>
-            <input type="text" formControlName="firstName" autocomplete="given-name" />
-            @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-            <small class="field-error">Entrez un prénom de 1 à 60 caractères.</small>
-            }
-          </label>
+      @if (profile(); as user) {
+      <p class="profile-email">Email : <strong>{{ user.email }}</strong></p>
+      }
 
-          <label class="profile-field">
-            <span>Nom</span>
-            <input type="text" formControlName="lastName" autocomplete="family-name" />
-            @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
-            <small class="field-error">Entrez un nom de 1 à 60 caractères.</small>
-            }
-          </label>
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="saveProfile()" novalidate>
+        <label class="auth-field">
+          Prénom
+          <input type="text" formControlName="firstName" autocomplete="given-name" />
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+          <span class="auth-field-error">Entrez un prénom de 1 à 60 caractères.</span>
+          }
+        </label>
 
-          <label class="profile-field">
-            <span>Âge</span>
-            <input type="number" formControlName="age" min="1" max="120" step="1" />
-            @if (form.controls.age.touched && form.controls.age.invalid) {
-            <small class="field-error">L’âge doit être un nombre entier entre 1 et 120.</small>
-            }
-          </label>
+        <label class="auth-field">
+          Nom
+          <input type="text" formControlName="lastName" autocomplete="family-name" />
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+          <span class="auth-field-error">Entrez un nom de 1 à 60 caractères.</span>
+          }
+        </label>
 
-          <label class="profile-field profile-photo-field">
-            <span>URL de la photo (facultatif)</span>
-            <input type="url" formControlName="photoUrl" placeholder="https://exemple.com/photo.jpg" />
-            <small>Utilisez un lien HTTPS direct. Laissez vide pour supprimer la photo.</small>
-            @if (form.controls.photoUrl.touched && form.controls.photoUrl.invalid) {
-            <small class="field-error">Entrez une URL HTTPS valide de 2048 caractères maximum.</small>
-            }
-          </label>
-        </div>
+        <label class="auth-field">
+          Âge
+          <input type="number" formControlName="age" min="1" max="120" step="1" inputmode="numeric" />
+          @if (form.controls.age.touched && form.controls.age.invalid) {
+          <span class="auth-field-error">L’âge doit être un nombre entier entre 1 et 120.</span>
+          }
+        </label>
 
         <label class="matching-option">
           <input type="checkbox" formControlName="matchingEnabled" />
           <span>
-            <strong>Show me in movie matching</strong>
+            <strong>Afficher mon profil dans le matching</strong>
             <small>
-              Votre prénom, nom, photo et favoris seront accessibles aux utilisateurs connectés actifs pour calculer
-              les correspondances. Votre e-mail, âge, rôle et statut du compte ne seront pas partagés.
+              Votre prénom, nom, photo et favoris seront accessibles aux utilisateurs connectés actifs pour calculer les
+              correspondances. Votre e-mail, âge, rôle et statut du compte ne seront pas partagés.
             </small>
           </span>
         </label>
 
         @if (errorMessage()) {
-        <p class="form-message form-error" role="alert">{{ errorMessage() }}</p>
+        <p class="auth-error" role="alert">{{ errorMessage() }}</p>
         } @if (successMessage()) {
-        <p class="form-message form-success" role="status">{{ successMessage() }}</p>
+        <p class="profile-success" role="status">{{ successMessage() }}</p>
         }
 
-        <div class="form-actions">
-          <button class="button button-primary" type="submit" [disabled]="saving()">
-            {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
-          </button>
-          <button class="button button-secondary" type="button" [disabled]="saving()" (click)="cancelChanges()">
-            Annuler
-          </button>
-        </div>
+        <button class="auth-submit" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+        </button>
       </form>
-      }
     </section>
   </main>
 </ion-content>

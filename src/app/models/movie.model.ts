@@ -14,6 +14,8 @@ export interface Movie {
   original_language: string;
 }
 
+export type MovieCardData = Pick<Movie, 'id' | 'title' | 'poster_path' | 'release_date' | 'vote_average'>;
+
 export interface MovieListResponse {
   page: number;
   results: Movie[];

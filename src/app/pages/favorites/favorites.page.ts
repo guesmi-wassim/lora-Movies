@@ -1,61 +1,69 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 
 import type { FavoriteMovie } from '../../models/favorite-movie.model';
+import type { MovieCardData } from '../../models/movie.model';
+import { MovieCardComponent } from '../../shared/components/movie-card/movie-card.component';
 import { FavoriteService } from '../../services/favorite.service';
-import { TmdbService } from '../../services/tmdb.service';
 
 @Component({
   selector: 'app-favorites',
   templateUrl: './favorites.page.html',
   styleUrls: ['./favorites.page.scss'],
-  imports: [DatePipe, DecimalPipe, IonContent, IonHeader, IonToolbar, RouterLink],
+  imports: [IonContent, IonHeader, IonToolbar, MovieCardComponent, RouterLink],
 })
 export class FavoritesPage implements OnInit {
   private readonly favoriteService = inject(FavoriteService);
-  private readonly tmdbService = inject(TmdbService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly favorites = signal<FavoriteMovie[]>([]);
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
-  readonly removingId = signal<number | null>(null);
+  readonly errorMessage = signal<string | null>(null);
+  readonly removeError = signal<string | null>(null);
+  readonly removingIds = signal<Set<number>>(new Set());
 
-  // Houni njibou liste favoris ki page tet7al.
   ngOnInit(): void {
-    void this.loadFavorites();
+    this.favoriteService
+      .observeFavorites()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (favorites) => {
+          this.favorites.set(favorites);
+          this.loading.set(false);
+          this.errorMessage.set(null);
+        },
+        error: (error: unknown) => {
+          this.loading.set(false);
+          this.errorMessage.set(error instanceof Error ? error.message : 'Impossible de charger vos favoris.');
+        },
+      });
   }
 
-  // Houni n7ammlou favoris men Firestore w nwarriw erreur ken fama mochkel.
-  async loadFavorites(): Promise<void> {
-    this.loading.set(true);
-    this.error.set(null);
-    try {
-      this.favorites.set(await this.favoriteService.getFavorites());
-    } catch (error: unknown) {
-      this.error.set(error instanceof Error ? error.message : 'Impossible de charger vos favoris.');
-    } finally {
-      this.loading.set(false);
-    }
+  toMovieCard(movie: FavoriteMovie): MovieCardData {
+    return {
+      id: movie.movieId,
+      title: movie.title,
+      poster_path: movie.posterPath,
+      release_date: movie.releaseDate,
+      vote_average: movie.voteAverage,
+    };
   }
 
-  // Houni nfaskhou film men liste ba3d ma Firestore y9bal el suppression.
   async removeFavorite(movieId: number): Promise<void> {
-    this.removingId.set(movieId);
-    this.error.set(null);
+    this.removeError.set(null);
+    this.removingIds.update((ids) => new Set(ids).add(movieId));
     try {
       await this.favoriteService.removeFavorite(movieId);
-      this.favorites.update((favorites) => favorites.filter((favorite) => favorite.movieId !== movieId));
     } catch (error: unknown) {
-      this.error.set(error instanceof Error ? error.message : 'Impossible de supprimer ce favori.');
+      this.removeError.set(error instanceof Error ? error.message : 'Impossible de retirer ce film des favoris.');
     } finally {
-      this.removingId.set(null);
+      this.removingIds.update((ids) => {
+        const next = new Set(ids);
+        next.delete(movieId);
+        return next;
+      });
     }
-  }
-
-  // Houni n7adhrou lien affiche men path mta3 TMDB.
-  getPosterUrl(path: string): string {
-    return this.tmdbService.imageUrl(path, 'w500');
   }
 }

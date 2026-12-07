@@ -7,9 +7,9 @@ export interface UserProfile {
   lastName: string;
   age: number;
   email: string;
+  photoUrl?: string | null;
   role: 'user' | 'admin';
   isActive: boolean;
-  photoUrl?: string | null;
   matchingEnabled?: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;

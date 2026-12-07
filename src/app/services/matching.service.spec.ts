@@ -13,7 +13,6 @@ import { TmdbService } from './tmdb.service';
 
 function favorite(movieId: number): FavoriteMovie {
   return {
-    favoriteId: String(movieId),
     movieId,
     title: `Film ${movieId}`,
     posterPath: null,
@@ -107,7 +106,7 @@ describe('MatchingService', () => {
         },
         {
           provide: FavoriteService,
-          useValue: { getFavorites: vi.fn(async () => [favorite(1)]) },
+          useValue: { observeFavorites: vi.fn(() => of([favorite(1)])) },
         },
         {
           provide: TmdbService,
@@ -142,7 +141,7 @@ describe('MatchingService', () => {
 
   it('reports an incomplete profile when the current user has no favorites', async () => {
     const favoriteService = TestBed.inject(FavoriteService);
-    vi.mocked(favoriteService.getFavorites).mockResolvedValue([]);
+    vi.mocked(favoriteService.observeFavorites).mockReturnValue(of([]));
 
     const result = await service.getMatches();
 

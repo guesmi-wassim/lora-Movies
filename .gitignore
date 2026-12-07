@@ -15,7 +15,7 @@
 *.tmp.*
 UserInterfaceState.xcuserstate
 $RECYCLE.BIN/
-
+/.firebase.json
 *.log
 log.txt
 
@@ -59,7 +59,10 @@ yarn-error.log
 !.vscode/launch.json
 !.vscode/extensions.json
 .history/*
-
+# Firebase rules
+firestore.rules
+storage.rules
+firebase.json
 
 # Miscellaneous
 /.angular

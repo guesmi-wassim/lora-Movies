@@ -2,14 +2,10 @@
   <ion-toolbar>
     <div class="details-header-inner">
       <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
-        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
+        <span class="brand-mark" aria-hidden="true">LM</span>
+        <span class="brand-name">Lora <span>Movies</span></span>
       </a>
-      <nav class="details-actions" aria-label="Liens du film">
-        @if (currentProfile()) {
-        <a class="back-link" routerLink="/favorites">Mes favoris</a>
-        }
-        <a class="back-link" routerLink="/home"><span aria-hidden="true">←</span> Retour au catalogue</a>
-      </nav>
+      <a class="back-link" routerLink="/home"><span aria-hidden="true">←</span> Retour au catalogue</a>
     </div>
   </ion-toolbar>
 </ion-header>
@@ -97,19 +93,21 @@
             <button
               class="button button-secondary"
               type="button"
-              [disabled]="favoriteLoading() || favoriteSaving()"
-              (click)="toggleFavorite()"
+              [disabled]="favoriteLoading() || isMovieFavorite(film.id)"
+              [attr.aria-pressed]="isMovieFavorite(film.id)"
+              (click)="addToFavorites(film)"
             >
-              @if (favoriteLoading()) { Vérification… } @else if (favoriteSaving()) { Mise à jour… } @else if
-              (isFavorite()) { Retirer des favoris } @else { Ajouter aux favoris }
+              @if (favoriteLoading()) { Ajout en cours… } @else if (isMovieFavorite(film.id)) { Déjà dans vos favoris }
+              @else { Ajouter aux favoris }
             </button>
             } @else {
-            <a class="button button-secondary" routerLink="/login">Connectez-vous pour ajouter aux favoris</a>
-            }
-            @if (favoriteError()) {
-            <p class="favorite-error" role="alert">{{ favoriteError() }}</p>
+            <a class="button button-secondary" routerLink="/login" [queryParams]="{ returnUrl: '/movies/' + film.id }"
+              >Connectez-vous pour ajouter aux favoris</a
+            >
             } @if (favoriteMessage()) {
-            <p class="favorite-message" role="status">{{ favoriteMessage() }}</p>
+            <p class="favorite-feedback" role="status">{{ favoriteMessage() }}</p>
+            } @if (favoriteError()) {
+            <p class="favorite-feedback error" role="alert">{{ favoriteError() }}</p>
             }
           </div>
         </div>
