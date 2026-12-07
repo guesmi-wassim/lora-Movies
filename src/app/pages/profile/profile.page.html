@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar class="auth-toolbar">
+    <div class="auth-toolbar-inner">
+      <a class="auth-brand" routerLink="/home">Lora <span>Movies</span></a>
+      <a class="auth-home-link" routerLink="/home">Retour au catalogue</a>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-page">
+  <main class="auth-content">
+    <section class="auth-card profile-card" aria-labelledby="profile-title">
+      <p class="auth-eyebrow">Votre espace cinéma</p>
+      <h1 id="profile-title">Mon profil</h1>
+      <p class="auth-intro">Modifiez vos informations personnelles et le lien de votre photo de profil.</p>
+
+      <div class="profile-photo">
+        @if (photoUrl()) {
+        <img [src]="photoUrl()" alt="Photo de profil" referrerpolicy="no-referrer" />
+        } @else {
+        <span aria-hidden="true">{{ profile()?.firstName?.slice(0, 1) || 'L' }}</span>
+        }
+      </div>
+
+      <form class="photo-url-form" [formGroup]="photoForm" (ngSubmit)="savePhotoUrl()" novalidate>
+        <label class="auth-field">
+          URL de la photo
+          <input
+            type="url"
+            formControlName="photoUrl"
+            autocomplete="url"
+            placeholder="https://exemple.com/photo.jpg"
+            [readonly]="photoSaving()"
+          />
+          @if (photoForm.controls.photoUrl.touched && photoForm.controls.photoUrl.hasError('invalidPhotoUrl')) {
+          <span class="auth-field-error">Entrez une URL HTTPS valide.</span>
+          } @if (photoForm.controls.photoUrl.touched && photoForm.controls.photoUrl.hasError('maxlength')) {
+          <span class="auth-field-error">L’URL ne peut pas dépasser 2048 caractères.</span>
+          } @if (photoForm.controls.photoUrl.touched && photoForm.controls.photoUrl.hasError('required')) {
+          <span class="auth-field-error">Entrez une URL avant de l’enregistrer.</span>
+          }
+        </label>
+        <div class="photo-actions">
+          <button class="auth-submit" type="submit" [disabled]="photoSaving() || photoForm.invalid">
+            {{ photoSaving() ? 'Enregistrement…' : 'Enregistrer la photo' }}
+          </button>
+          <button
+            class="photo-remove"
+            type="button"
+            [disabled]="photoSaving() || !photoUrl()"
+            (click)="removePhotoUrl()"
+          >
+            Supprimer la photo
+          </button>
+        </div>
+        @if (photoError()) {
+        <p class="auth-error" role="alert">{{ photoError() }}</p>
+        }
+      </form>
+
+      @if (profile(); as user) {
+      <p class="profile-email">Email : <strong>{{ user.email }}</strong></p>
+      }
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="saveProfile()" novalidate>
+        <label class="auth-field">
+          Prénom
+          <input type="text" formControlName="firstName" autocomplete="given-name" />
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+          <span class="auth-field-error">Entrez un prénom de 1 à 60 caractères.</span>
+          }
+        </label>
+
+        <label class="auth-field">
+          Nom
+          <input type="text" formControlName="lastName" autocomplete="family-name" />
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+          <span class="auth-field-error">Entrez un nom de 1 à 60 caractères.</span>
+          }
+        </label>
+
+        <label class="auth-field">
+          Âge
+          <input type="number" formControlName="age" min="1" max="120" step="1" inputmode="numeric" />
+          @if (form.controls.age.touched && form.controls.age.invalid) {
+          <span class="auth-field-error">L’âge doit être un nombre entier entre 1 et 120.</span>
+          }
+        </label>
+
+        @if (errorMessage()) {
+        <p class="auth-error" role="alert">{{ errorMessage() }}</p>
+        } @if (successMessage()) {
+        <p class="profile-success" role="status">{{ successMessage() }}</p>
+        }
+
+        <button class="auth-submit" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+        </button>
+      </form>
+    </section>
+  </main>
+</ion-content>

@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 
+import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 
 // Houni n7addou masarat l'app w nrajj3ou ay route ghalta lel accueil.
@@ -11,6 +12,16 @@ export const routes: Routes = [
   {
     path: 'movies/:id',
     loadComponent: () => import('./pages/movie-details/movie-details.page').then((page) => page.MovieDetailsPage),
+  },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/profile/profile.page').then((page) => page.ProfilePage),
+  },
+  {
+    path: 'favorites',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/favorites/favorites.page').then((page) => page.FavoritesPage),
   },
   {
     path: 'login',

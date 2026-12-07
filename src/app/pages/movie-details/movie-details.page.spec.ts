@@ -4,15 +4,25 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import type { ParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { Timestamp } from 'firebase/firestore';
 
 import { MovieDetailsPage } from './movie-details.page';
+import { AuthService } from '../../services/auth.service';
+import { FavoriteService } from '../../services/favorite.service';
+import type { UserProfile } from '../../models/user-profile.model';
 
 describe('MovieDetailsPage', () => {
   let routeParams: BehaviorSubject<ParamMap>;
+  let authProfile: BehaviorSubject<UserProfile | null>;
+  let savedFavorites: BehaviorSubject<never[]>;
+  let addFavorite: ReturnType<typeof vi.fn>;
   let httpTestingController: HttpTestingController;
 
   beforeEach(async () => {
     routeParams = new BehaviorSubject(convertToParamMap({ id: '42' }));
+    authProfile = new BehaviorSubject<UserProfile | null>(null);
+    savedFavorites = new BehaviorSubject<never[]>([]);
+    addFavorite = vi.fn().mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
       imports: [MovieDetailsPage],
@@ -20,6 +30,14 @@ describe('MovieDetailsPage', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        {
+          provide: AuthService,
+          useValue: { observeAuthState: () => authProfile.asObservable() },
+        },
+        {
+          provide: FavoriteService,
+          useValue: { observeFavorites: () => savedFavorites.asObservable(), addFavorite },
+        },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: routeParams.asObservable() },
@@ -35,6 +53,17 @@ describe('MovieDetailsPage', () => {
   });
 
   it('displays details, director, cast, and similar movies', () => {
+    authProfile.next({
+      uid: 'user-1',
+      firstName: 'Amina',
+      lastName: 'Ben Ali',
+      age: 24,
+      email: 'amina@example.com',
+      role: 'user',
+      isActive: true,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    });
     const fixture = TestBed.createComponent(MovieDetailsPage);
     fixture.detectChanges();
 
@@ -109,6 +138,10 @@ describe('MovieDetailsPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Director Example');
     expect(fixture.nativeElement.textContent).toContain('Example Pictures');
     expect(fixture.nativeElement.querySelector('.movie-card-link')?.getAttribute('href')).toBe('/movies/43');
+    const favoriteButton = fixture.nativeElement.querySelector('.favorite-actions button') as HTMLButtonElement;
+    favoriteButton.click();
+
+    expect(addFavorite).toHaveBeenCalledWith(expect.objectContaining({ id: 42, title: 'The Example' }));
   });
 
   it('does not request the API for an invalid movie id', () => {

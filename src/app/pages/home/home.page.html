@@ -11,6 +11,8 @@
         <a class="nav-link" href="#about">À propos</a>
         @if (currentProfile(); as profile) {
         <span class="nav-link">{{ profile.firstName }}</span>
+        <a class="nav-link" routerLink="/profile">Mon profil</a>
+        <a class="nav-link" routerLink="/favorites">Mes favoris</a>
         <button class="nav-link auth-nav-button" type="button" [disabled]="logoutLoading()" (click)="logout()">
           {{ logoutLoading() ? 'Déconnexion…' : 'Déconnexion' }}
         </button>

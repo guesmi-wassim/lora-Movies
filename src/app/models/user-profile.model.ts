@@ -6,6 +6,7 @@ export interface UserProfile {
   lastName: string;
   age: number;
   email: string;
+  photoUrl?: string | null;
   role: 'user';
   isActive: boolean;
   createdAt: Timestamp;

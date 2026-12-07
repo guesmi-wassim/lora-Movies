@@ -1,0 +1,54 @@
+<ion-header class="favorites-header">
+  <ion-toolbar>
+    <div class="favorites-header-inner">
+      <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
+        <span class="brand-mark" aria-hidden="true">LM</span>
+        <span class="brand-name">Lora <span>Movies</span></span>
+      </a>
+      <nav aria-label="Navigation du compte">
+        <a routerLink="/profile">Mon profil</a>
+        <a routerLink="/home">Retour au catalogue</a>
+      </nav>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="favorites-page">
+    <section class="favorites-content page-width" aria-labelledby="favorites-title">
+      <p class="eyebrow"><span aria-hidden="true"></span> VOTRE SÉLECTION</p>
+      <h1 id="favorites-title">Mes favoris</h1>
+      <p class="favorites-intro">Retrouvez ici les films que vous souhaitez garder à portée de main.</p>
+
+      @if (loading()) {
+      <p class="state-message" role="status" aria-busy="true">Chargement de vos favoris…</p>
+      } @else if (errorMessage()) {
+      <div class="state-panel" role="alert">{{ errorMessage() }}</div>
+      } @else if (favorites().length === 0) {
+      <div class="empty-state">
+        <h2>Votre sélection est encore vide</h2>
+        <p>Ajoutez des films à vos favoris depuis leur page de détails.</p>
+        <a class="favorites-button" routerLink="/home">Découvrir les films</a>
+      </div>
+      } @else { @if (removeError()) {
+      <p class="favorites-error" role="alert">{{ removeError() }}</p>
+      }
+      <div class="favorites-grid">
+        @for (movie of favorites(); track movie.movieId) {
+        <article class="favorite-item">
+          <app-movie-card [movie]="toMovieCard(movie)"></app-movie-card>
+          <button
+            class="remove-button"
+            type="button"
+            [disabled]="removingIds().has(movie.movieId)"
+            (click)="removeFavorite(movie.movieId)"
+          >
+            {{ removingIds().has(movie.movieId) ? 'Suppression…' : 'Retirer des favoris' }}
+          </button>
+        </article>
+        }
+      </div>
+      }
+    </section>
+  </main>
+</ion-content>

@@ -88,6 +88,28 @@
             <h2>Synopsis</h2>
             <p>{{ film.overview || 'Synopsis indisponible.' }}</p>
           </div>
+          <div class="favorite-actions">
+            @if (currentProfile()) {
+            <button
+              class="button button-secondary"
+              type="button"
+              [disabled]="favoriteLoading() || isMovieFavorite(film.id)"
+              [attr.aria-pressed]="isMovieFavorite(film.id)"
+              (click)="addToFavorites(film)"
+            >
+              @if (favoriteLoading()) { Ajout en cours… } @else if (isMovieFavorite(film.id)) { Déjà dans vos favoris }
+              @else { Ajouter aux favoris }
+            </button>
+            } @else {
+            <a class="button button-secondary" routerLink="/login" [queryParams]="{ returnUrl: '/movies/' + film.id }"
+              >Connectez-vous pour ajouter aux favoris</a
+            >
+            } @if (favoriteMessage()) {
+            <p class="favorite-feedback" role="status">{{ favoriteMessage() }}</p>
+            } @if (favoriteError()) {
+            <p class="favorite-feedback error" role="alert">{{ favoriteError() }}</p>
+            }
+          </div>
         </div>
       </div>
     </section>
