@@ -174,6 +174,7 @@ export class AuthService {
       typeof data['lastName'] === 'string' &&
       typeof data['age'] === 'number' &&
       typeof data['email'] === 'string' &&
+      (!('photoUrl' in data) || data['photoUrl'] === null || typeof data['photoUrl'] === 'string') &&
       data['role'] === 'user' &&
       typeof data['isActive'] === 'boolean' &&
       data['createdAt'] instanceof Timestamp &&

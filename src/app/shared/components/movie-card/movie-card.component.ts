@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Component, Input, inject } from '@angular/core';
 
-import type { Movie } from '../../../models/movie.model';
+import type { MovieCardData } from '../../../models/movie.model';
 import { TmdbService } from '../../../services/tmdb.service';
 
 // Houni nwarriw affiche w ma3loumet sghar mta3 film fel catalogue.
@@ -13,7 +13,7 @@ import { TmdbService } from '../../../services/tmdb.service';
   imports: [DecimalPipe, RouterLink],
 })
 export class MovieCardComponent {
-  @Input({ required: true }) movie!: Movie;
+  @Input({ required: true }) movie!: MovieCardData;
 
   posterFailed = false;
 

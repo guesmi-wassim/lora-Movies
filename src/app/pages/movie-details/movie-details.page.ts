@@ -1,14 +1,17 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { IonContent, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 import { finalize } from 'rxjs';
 import type { Subscription } from 'rxjs';
 
+import type { FavoriteMovie } from '../../models/favorite-movie.model';
 import type { CastMember, MovieCredits, MovieDetails, MovieListResponse } from '../../models/movie.model';
 import { MovieCardComponent } from '../../shared/components/movie-card/movie-card.component';
+import { AuthService } from '../../services/auth.service';
+import { FavoriteService } from '../../services/favorite.service';
 import { TmdbService } from '../../services/tmdb.service';
 
 // Houni njibou tafasil el film, el casting w les films elli ychabhou.
@@ -22,6 +25,8 @@ export class MovieDetailsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly tmdbService = inject(TmdbService);
+  private readonly authService = inject(AuthService);
+  private readonly favoriteService = inject(FavoriteService);
 
   private detailsRequest: Subscription | null = null;
   private creditsRequest: Subscription | null = null;
@@ -29,6 +34,11 @@ export class MovieDetailsPage implements OnInit {
   private currentMovieId: number | null = null;
 
   readonly movie = signal<MovieDetails | null>(null);
+  readonly currentProfile = toSignal(this.authService.observeAuthState(), { initialValue: null });
+  readonly favorites = signal<FavoriteMovie[]>([]);
+  readonly favoriteLoading = signal(false);
+  readonly favoriteError = signal<string | null>(null);
+  readonly favoriteMessage = signal<string | null>(null);
   readonly cast = signal<CastMember[]>([]);
   readonly director = signal<string | null>(null);
   readonly similarMovies = signal<MovieListResponse['results']>([]);
@@ -44,6 +54,16 @@ export class MovieDetailsPage implements OnInit {
   readonly failedCastProfiles = signal<Set<number>>(new Set());
 
   ngOnInit(): void {
+    this.favoriteService
+      .observeFavorites()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (favorites) => this.favorites.set(favorites),
+        error: (error: unknown) => {
+          this.favoriteError.set(error instanceof Error ? error.message : 'Impossible de charger vos favoris.');
+        },
+      });
+
     // Houni netba3ou id mta3 el film w njibou les 3 naw3 mta3 les données.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const movieId = Number(params.get('id'));
@@ -73,6 +93,28 @@ export class MovieDetailsPage implements OnInit {
 
   retrySimilarMovies(): void {
     this.loadSimilarMovies();
+  }
+
+  isMovieFavorite(movieId: number): boolean {
+    return this.favorites().some((favorite) => favorite.movieId === movieId);
+  }
+
+  async addToFavorites(movie: MovieDetails): Promise<void> {
+    if (this.isMovieFavorite(movie.id) || this.favoriteLoading()) {
+      return;
+    }
+
+    this.favoriteLoading.set(true);
+    this.favoriteError.set(null);
+    this.favoriteMessage.set(null);
+    try {
+      const added = await this.favoriteService.addFavorite(movie);
+      this.favoriteMessage.set(added ? 'Film ajouté à vos favoris.' : 'Ce film figure déjà dans vos favoris.');
+    } catch (error: unknown) {
+      this.favoriteError.set(error instanceof Error ? error.message : "Impossible d'ajouter ce film aux favoris.");
+    } finally {
+      this.favoriteLoading.set(false);
+    }
   }
 
   getBackdropUrl(path: string): string {
