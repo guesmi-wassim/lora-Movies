@@ -77,6 +77,26 @@
   transition: color 160ms ease;
 }
 
+.auth-nav-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-nav-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-nav-error {
+  width: min(1120px, calc(100% - 64px));
+  margin: 0 auto 10px;
+  color: #f09a91;
+  font-size: 12px;
+}
+
 .nav-link:hover,
 .nav-link.active {
   color: #f3d09a;
@@ -665,6 +685,12 @@ h2 {
     width: calc(100% - 36px);
   }
 
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 9px;
+  }
+
   .site-header ion-toolbar,
   .header-inner {
     --min-height: 68px;
@@ -685,7 +711,10 @@ h2 {
   }
 
   .main-nav {
-    gap: 13px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
   }
 
   .nav-link,

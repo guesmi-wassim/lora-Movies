@@ -12,6 +12,7 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalo
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import './app/core/firebase';
 
 bootstrapApplication(AppComponent, {
   providers: [

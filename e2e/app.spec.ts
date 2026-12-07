@@ -91,3 +91,16 @@ test('opens movie details and follows a similar movie link', async ({ page }) =>
   await expect(page).toHaveURL(/\/movies\/2$/);
   await expect(page.getByRole('heading', { name: 'Follow-up Movie' })).toBeVisible();
 });
+
+test('guests can open login and register and receive form validation', async ({ page }) => {
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { name: 'Connexion' })).toBeVisible();
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(page.getByText('L’adresse email est obligatoire.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Créer un compte' }).click();
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(page.getByRole('heading', { name: 'Créer un compte' })).toBeVisible();
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page.getByText('Le prénom est obligatoire.')).toBeVisible();
+});

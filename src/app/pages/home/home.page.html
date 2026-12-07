@@ -9,10 +9,22 @@
       <nav class="main-nav" aria-label="Navigation principale">
         <a class="nav-link active" routerLink="/home" aria-current="page">Accueil</a>
         <a class="nav-link" href="#about">À propos</a>
+        @if (currentProfile(); as profile) {
+        <span class="nav-link">{{ profile.firstName }}</span>
+        <button class="nav-link auth-nav-button" type="button" [disabled]="logoutLoading()" (click)="logout()">
+          {{ logoutLoading() ? 'Déconnexion…' : 'Déconnexion' }}
+        </button>
+        } @else {
+        <a class="nav-link" routerLink="/login">Connexion</a>
+        <a class="nav-link" routerLink="/register">Inscription</a>
+        }
       </nav>
 
       <a class="header-link" href="#trending"> Découvrir <span aria-hidden="true">↗</span> </a>
     </div>
+    @if (logoutError() || sessionError()) {
+    <p class="auth-nav-error" role="alert">{{ logoutError() || sessionError() }}</p>
+    }
   </ion-toolbar>
 </ion-header>
 

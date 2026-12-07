@@ -1,0 +1,212 @@
+import { Injectable, signal } from '@angular/core';
+import { FirebaseError } from 'firebase/app';
+import {
+  browserLocalPersistence,
+  createUserWithEmailAndPassword,
+  deleteUser,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signOut,
+} from 'firebase/auth';
+import type { User } from 'firebase/auth';
+import { Timestamp, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import type { DocumentData } from 'firebase/firestore';
+import { Observable, catchError, from, map, of, shareReplay, switchMap } from 'rxjs';
+
+import type { RegisterData, UserProfile } from '../models/user-profile.model';
+import { auth, db } from '../core/firebase';
+
+export class AuthServiceError extends Error {}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+  readonly sessionError = signal<string | null>(null);
+
+  private persistenceReady: Promise<void> | null = null;
+  private readonly authState$ = new Observable<User | null>((subscriber) => {
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => subscriber.next(user),
+      (error: Error) => subscriber.error(error),
+    );
+
+    return unsubscribe;
+  }).pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
+  async register(data: RegisterData): Promise<UserProfile> {
+    await this.ensurePersistence('register');
+    const email = data.email.trim();
+
+    let credential;
+    try {
+      credential = await createUserWithEmailAndPassword(auth, email, data.password);
+    } catch (error: unknown) {
+      throw new AuthServiceError(this.getFirebaseErrorMessage(error, 'register'));
+    }
+
+    const profile: Omit<UserProfile, 'createdAt' | 'updatedAt'> = {
+      uid: credential.user.uid,
+      firstName: data.firstName.trim(),
+      lastName: data.lastName.trim(),
+      age: data.age,
+      email,
+      role: 'user',
+      isActive: true,
+    };
+
+    try {
+      await setDoc(doc(db, 'users', credential.user.uid), {
+        ...profile,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error: unknown) {
+      try {
+        await deleteUser(credential.user);
+      } catch {
+        throw new AuthServiceError(
+          "Le profil n'a pas pu être enregistré et le compte créé n'a pas pu être annulé. Contactez l'administrateur.",
+        );
+      }
+
+      throw new AuthServiceError(this.getFirebaseErrorMessage(error, 'profile'));
+    }
+
+    const now = Timestamp.now();
+    return { ...profile, createdAt: now, updatedAt: now };
+  }
+
+  async login(email: string, password: string): Promise<UserProfile> {
+    await this.ensurePersistence('login');
+
+    try {
+      const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const profile = await this.getUserProfile(credential.user.uid);
+
+      if (!profile || !profile.isActive) {
+        await signOut(auth);
+        throw new AuthServiceError("Ce compte n'a pas de profil actif. Contactez l'administrateur.");
+      }
+
+      return profile;
+    } catch (error: unknown) {
+      if (error instanceof AuthServiceError) {
+        throw error;
+      }
+      throw new AuthServiceError(this.getFirebaseErrorMessage(error, 'login'));
+    }
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await signOut(auth);
+    } catch (error: unknown) {
+      throw new AuthServiceError(this.getFirebaseErrorMessage(error, 'logout'));
+    }
+  }
+
+  getCurrentUser(): User | null {
+    return auth.currentUser;
+  }
+
+  async getUserProfile(uid = this.getCurrentUser()?.uid): Promise<UserProfile | null> {
+    if (!uid) {
+      return null;
+    }
+
+    const snapshot = await getDoc(doc(db, 'users', uid));
+    if (!snapshot.exists()) {
+      return null;
+    }
+
+    const data = snapshot.data();
+    if (!this.isUserProfile(data, uid)) {
+      throw new AuthServiceError('Le profil utilisateur enregistré est invalide.');
+    }
+
+    return data;
+  }
+
+  observeAuthState(): Observable<UserProfile | null> {
+    return this.authState$.pipe(
+      switchMap((user) => {
+        if (!user) {
+          this.sessionError.set(null);
+          return of(null);
+        }
+
+        return from(this.getUserProfile(user.uid)).pipe(
+          switchMap((profile) => {
+            if (profile?.isActive) {
+              this.sessionError.set(null);
+              return of(profile);
+            }
+
+            return from(signOut(auth)).pipe(map(() => null));
+          }),
+        );
+      }),
+      catchError((error: unknown) => {
+        this.sessionError.set(this.getFirebaseErrorMessage(error, 'profile'));
+        return of(null);
+      }),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+  }
+
+  private async ensurePersistence(action: 'register' | 'login'): Promise<void> {
+    try {
+      this.persistenceReady ??= setPersistence(auth, browserLocalPersistence);
+      await this.persistenceReady;
+    } catch (error: unknown) {
+      this.persistenceReady = null;
+      throw new AuthServiceError(this.getFirebaseErrorMessage(error, action));
+    }
+  }
+
+  private isUserProfile(data: DocumentData, uid: string): data is UserProfile {
+    return (
+      data['uid'] === uid &&
+      typeof data['firstName'] === 'string' &&
+      typeof data['lastName'] === 'string' &&
+      typeof data['age'] === 'number' &&
+      typeof data['email'] === 'string' &&
+      data['role'] === 'user' &&
+      typeof data['isActive'] === 'boolean' &&
+      data['createdAt'] instanceof Timestamp &&
+      data['updatedAt'] instanceof Timestamp
+    );
+  }
+
+  private getFirebaseErrorMessage(error: unknown, action: 'register' | 'login' | 'logout' | 'profile'): string {
+    if (!(error instanceof FirebaseError)) {
+      return action === 'profile'
+        ? 'Impossible de récupérer le profil utilisateur. Vérifiez votre connexion puis réessayez.'
+        : 'Une erreur est survenue. Vérifiez votre connexion puis réessayez.';
+    }
+
+    const messages: Record<string, string> = {
+      'auth/email-already-in-use': 'Cette adresse email est déjà utilisée.',
+      'auth/invalid-email': "L'adresse email est invalide.",
+      'auth/invalid-credential': 'Email ou mot de passe incorrect.',
+      'auth/invalid-login-credentials': 'Email ou mot de passe incorrect.',
+      'auth/user-disabled': 'Ce compte est désactivé.',
+      'auth/weak-password': 'Le mot de passe doit contenir au moins 6 caractères.',
+      'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
+      'auth/network-request-failed': 'Connexion impossible. Vérifiez votre réseau.',
+      'auth/operation-not-allowed': "La connexion par email n'est pas activée.",
+      'permission-denied': "L'accès au profil est refusé. Vérifiez les règles Firestore.",
+      unavailable: 'Le service est temporairement indisponible. Réessayez plus tard.',
+    };
+
+    return (
+      messages[error.code] ??
+      (action === 'profile'
+        ? "Impossible d'enregistrer ou de récupérer le profil utilisateur."
+        : 'Une erreur est survenue. Vérifiez vos informations puis réessayez.')
+    );
+  }
+}
