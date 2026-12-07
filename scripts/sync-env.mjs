@@ -1,3 +1,4 @@
+// Houni na9raw configuration locale w nwajdou fichier elli Angular yesta3mlou.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

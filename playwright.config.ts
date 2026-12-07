@@ -1,3 +1,4 @@
+// Houni n7adhrou tests navigateur Playwright mta3 el application.
 import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = 'http://localhost:4200';

@@ -1,3 +1,4 @@
+// Houni nbadew l'app w n7ottou les services Angular w Ionic.
 import { provideHttpClient } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {

@@ -5,6 +5,7 @@ import { Component, Input, inject } from '@angular/core';
 import type { Movie } from '../../../models/movie.model';
 import { TmdbService } from '../../../services/tmdb.service';
 
+// Houni nwarriw affiche w ma3loumet sghar mta3 film fel catalogue.
 @Component({
   selector: 'app-movie-card',
   templateUrl: './movie-card.component.html',
@@ -26,7 +27,7 @@ export class MovieCardComponent {
     return this.movie.release_date ? this.movie.release_date.slice(0, 4) : '—';
   }
 
-  // Houni nwarriw placeholder ki taswira ma tet7amelch.
+  // Houni nwarriw taswira badila ki el affiche ma tet7amelch.
   onPosterError(): void {
     this.posterFailed = true;
   }

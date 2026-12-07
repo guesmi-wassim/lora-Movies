@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import type { MovieCredits, MovieDetails, MovieGenreListResponse, MovieListResponse } from '../models/movie.model';
 
+// Houni njam3ou les requêtes TMDB w les liens mta3 tsawer fi service wa7ed.
 @Injectable({
   providedIn: 'root',
 })

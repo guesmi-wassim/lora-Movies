@@ -34,5 +34,6 @@ npm run test:unit
 ```
 
 Le code applicatif se trouve dans `src/app`. La route d’accueil est dans
-`src/app/pages/home`, et les dossiers `core`, `services`, `models` et `shared`
-sont prêts pour les prochaines phases.
+`src/app/pages/home`. Le service TMDB et les modèles sont regroupés dans
+`src/app/services` et `src/app/models`, et `src/app/shared` contient la carte
+de film réutilisable.

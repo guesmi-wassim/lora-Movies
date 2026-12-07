@@ -13,6 +13,7 @@ import type { Movie, MovieGenre, MovieListResponse } from '../../models/movie.mo
 import { MovieCardComponent } from '../../shared/components/movie-card/movie-card.component';
 import { TmdbService } from '../../services/tmdb.service';
 
+// Houni nsayrou el accueil, les listes mta3 TMDB w filtres el recherche.
 interface CatalogFilters {
   query: string;
   genreId: number | null;
@@ -63,6 +64,7 @@ export class HomePage implements OnInit {
   readonly topRatedError = signal<string | null>(null);
 
   ngOnInit(): void {
+    // Houni njibou les sections w nestannaw chwaya ba3d kol taghyir fel recherche.
     this.catalogFilters
       .pipe(
         debounceTime(400),
@@ -79,7 +81,7 @@ export class HomePage implements OnInit {
     this.loadTopRatedMovies();
   }
 
-  // Houni njibou films men TMDB w n7addthou l'accueil.
+  // Houni njibou les tendances w n7ottou awal film fel bannière.
   loadTrendingMovies(): void {
     this.loadMovieSection(
       () => this.tmdbService.getTrendingMovies(),
@@ -91,6 +93,7 @@ export class HomePage implements OnInit {
     );
   }
 
+  // Houni njibou page jdida w nzidouha bla ma n3awdou nafs el film.
   loadPopularMovies(page = 1, append = false): void {
     if ((!append && this.popularLoading()) || (append && this.popularLoadMoreLoading())) {
       return;
@@ -154,6 +157,7 @@ export class HomePage implements OnInit {
   }
 
   loadGenres(): void {
+    // Houni njibou les genres bech n3amrou el filtres w nthabtou men réponse TMDB.
     if (this.genresLoading()) {
       return;
     }
@@ -213,7 +217,7 @@ export class HomePage implements OnInit {
     return this.tmdbService.imageUrl(path, 'w1280');
   }
 
-  // Houni nbadlou el recherche ki yetbaddel el texte.
+  // Houni na9raw el texte w nlawjou bih m3a el filtres elli mawjoudin.
   onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.updateSearchQuery(input.value);
@@ -236,6 +240,7 @@ export class HomePage implements OnInit {
   }
 
   private scheduleCatalogLoad(filters: CatalogFilters): void {
+    // Houni nwa9fou les requêtes l9dom w nfas5ou les résultats 9bal filtre jdid.
     if (filters.query === this.activeFilters.query && filters.genreId === this.activeFilters.genreId) {
       return;
     }
@@ -279,6 +284,7 @@ export class HomePage implements OnInit {
   }
 
   private loadCatalogPage(filters: CatalogFilters, page: number, append: boolean): void {
+    // Houni n5ayrou recherche wala genre w njibou page jdida bla résultats 9dom.
     if (!filters.query && filters.genreId === null) {
       this.searchLoading.set(false);
       return;
@@ -359,10 +365,12 @@ export class HomePage implements OnInit {
   }
 
   private mergeMovies(current: Movie[], incoming: Movie[]): Movie[] {
+    // Houni n5alliw ken copie wa7da men kol film ki nzidou page.
     return [...new Map([...current, ...incoming].map((movie) => [movie.id, movie])).values()];
   }
 
   private getRequestErrorMessage(error: unknown, fallback: string): string {
+    // Houni nfassrou erreur TMDB wala mochkel connexion b kelma wadha.
     if (error instanceof HttpErrorResponse) {
       if (error.status === 429) {
         return 'TMDB limite temporairement les requêtes. Réessayez dans quelques instants.';
@@ -383,6 +391,7 @@ export class HomePage implements OnInit {
     sectionName: string,
     onSuccess?: (results: Movie[]) => void,
   ): void {
+    // Houni nesta3mlou nafs méthode lel chargement w les erreurs mta3 les sections.
     if (loading()) {
       return;
     }

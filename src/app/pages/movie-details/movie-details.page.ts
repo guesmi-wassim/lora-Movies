@@ -11,6 +11,7 @@ import type { CastMember, MovieCredits, MovieDetails, MovieListResponse } from '
 import { MovieCardComponent } from '../../shared/components/movie-card/movie-card.component';
 import { TmdbService } from '../../services/tmdb.service';
 
+// Houni njibou tafasil el film, el casting w les films elli ychabhou.
 @Component({
   selector: 'app-movie-details',
   templateUrl: './movie-details.page.html',
@@ -43,6 +44,7 @@ export class MovieDetailsPage implements OnInit {
   readonly failedCastProfiles = signal<Set<number>>(new Set());
 
   ngOnInit(): void {
+    // Houni netba3ou id mta3 el film w njibou les 3 naw3 mta3 les données.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const movieId = Number(params.get('id'));
       this.resetPage();
@@ -143,6 +145,7 @@ export class MovieDetailsPage implements OnInit {
   }
 
   private loadCredits(): void {
+    // Houni n7addou 3dad el acteurs w nal9aw el réalisateur fel équipe.
     if (this.currentMovieId === null) {
       return;
     }
@@ -199,6 +202,7 @@ export class MovieDetailsPage implements OnInit {
   }
 
   private resetPage(): void {
+    // Houni nfas5ou les données l9dom bech ma yodhhorouch m3a id jdid.
     this.detailsRequest?.unsubscribe();
     this.creditsRequest?.unsubscribe();
     this.similarRequest?.unsubscribe();
