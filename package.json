@@ -5,8 +5,11 @@
   "description": "Lora Movies - votre espace de découverte cinéma.",
   "scripts": {
     "ng": "ng",
+    "prestart": "node scripts/sync-env.mjs",
     "start": "ng serve",
+    "prebuild": "node scripts/sync-env.mjs",
     "build": "ng build",
+    "prewatch": "node scripts/sync-env.mjs",
     "watch": "ng build --watch --configuration development",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
@@ -14,6 +17,7 @@
     "prettier": "prettier \"**/*.{ts,html}\"",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",
     "test": "npm run test:unit && npm run test:e2e",
+    "pretest:unit": "node scripts/sync-env.mjs",
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test"

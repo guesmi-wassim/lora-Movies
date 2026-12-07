@@ -2,6 +2,18 @@
 
 Application mobile Ionic Angular avec TypeScript, SCSS et Capacitor.
 
+## Configuration TMDB
+
+Copiez `.env.example` vers `.env`, puis remplacez la valeur du jeton par votre
+TMDB API Read Access Token. Les scripts `npm start` et `npm run build` chargent
+ces valeurs avant de démarrer Angular.
+
+Le jeton est intégré au bundle côté client et peut être vu par les utilisateurs.
+N'y placez aucun secret privé ni identifiant Firebase Admin.
+
+Pour lancer directement Angular CLI, exécutez d'abord
+`node scripts/sync-env.mjs`, puis `npx ng build`.
+
 ## Prérequis
 
 - Node.js 22
