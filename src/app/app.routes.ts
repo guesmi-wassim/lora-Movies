@@ -7,6 +7,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home.page').then((page) => page.HomePage),
   },
   {
+    path: 'movies/:id',
+    loadComponent: () => import('./pages/movie-details/movie-details.page').then((page) => page.MovieDetailsPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

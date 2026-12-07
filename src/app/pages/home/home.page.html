@@ -11,50 +11,278 @@
         <a class="nav-link" href="#about">À propos</a>
       </nav>
 
-      <a class="header-link" href="#about"> Découvrir <span aria-hidden="true">↗</span> </a>
+      <a class="header-link" href="#trending"> Découvrir <span aria-hidden="true">↗</span> </a>
     </div>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <main>
-    <section class="hero page-width" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true"></span> LE CINÉMA, AUTREMENT</p>
-        <h1 id="hero-title">Chaque film<br />ouvre un <em>monde.</em></h1>
-        <p class="hero-description">
-          Vos envies de cinéma méritent leur propre espace. Bienvenue sur Lora Movies, une nouvelle aventure qui
-          commence ici.
-        </p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#about"> Découvrir Lora Movies <span aria-hidden="true">→</span> </a>
-          <a class="text-link" href="#about">En savoir plus</a>
+    <section class="hero" aria-labelledby="featured-title">
+      @if (trendingLoading()) {
+      <div class="hero-loading page-width" role="status" aria-label="Chargement du film à l’affiche">
+        <div class="skeleton-line hero-kicker-skeleton" aria-hidden="true"></div>
+        <div class="skeleton-line hero-title-skeleton" aria-hidden="true"></div>
+        <div class="skeleton-line hero-copy-skeleton" aria-hidden="true"></div>
+      </div>
+      } @else if (trendingError()) {
+      <div class="hero-message page-width" role="alert">
+        <p class="eyebrow"><span aria-hidden="true"></span> À L’AFFICHE</p>
+        <h1 id="featured-title">Le cinéma vous attend.</h1>
+        <p>{{ trendingError() }}</p>
+        <button class="button button-primary" type="button" (click)="loadTrendingMovies()">Réessayer</button>
+      </div>
+      } @else if (featuredMovie(); as featured) {
+      <div class="hero-backdrop" [class.no-backdrop]="!featured.backdrop_path" aria-hidden="true">
+        @if (featured.backdrop_path) {
+        <img [src]="getBackdropUrl(featured.backdrop_path)" alt="" fetchpriority="high" />
+        }
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-content page-width">
+        <p class="eyebrow"><span aria-hidden="true"></span> À L’AFFICHE CETTE SEMAINE</p>
+        <h1 id="featured-title">{{ featured.title }}</h1>
+        <div class="hero-meta">
+          <span>{{ getReleaseYear(featured.release_date) }}</span>
+          <span class="hero-rating">
+            <span aria-hidden="true">★</span>
+            {{ featured.vote_average | number: '1.0-1' }}
+          </span>
         </div>
-        <div class="hero-note">
-          <span class="note-line" aria-hidden="true"></span>
-          <span>Un projet en préparation, pensé pour les passionnés.</span>
+        <p class="hero-description">{{ featured.overview || 'Synopsis indisponible.' }}</p>
+        <a class="button button-primary" href="#trending"> Explorer les tendances <span aria-hidden="true">→</span> </a>
+      </div>
+      } @else {
+      <div class="hero-message page-width" role="status">
+        <p class="eyebrow"><span aria-hidden="true"></span> À L’AFFICHE</p>
+        <h1 id="featured-title">Le cinéma vous attend.</h1>
+        <p>Aucun film tendance n’est disponible pour le moment.</p>
+        <button class="button button-primary" type="button" (click)="loadTrendingMovies()">Réessayer</button>
+      </div>
+      }
+    </section>
+
+    <section id="search" class="search-section page-width" aria-labelledby="search-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> VOTRE PROCHAIN FILM</p>
+          <h2 id="search-title">Rechercher un film</h2>
         </div>
       </div>
 
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-glow"></div>
-        <div class="film-frame">
-          <div class="frame-top"><span>LORA MOVIES</span><span>NO. 001</span></div>
-          <div class="frame-scene">
-            <div class="scene-sun"></div>
-            <div class="scene-mountain scene-mountain-back"></div>
-            <div class="scene-mountain scene-mountain-front"></div>
-            <div class="scene-silhouette"></div>
-          </div>
-          <div class="frame-caption">
-            <span>UNE NOUVELLE HISTOIRE</span>
-            <span class="caption-star" aria-hidden="true">✦</span>
-          </div>
-        </div>
-        <div class="art-side-note">YOUR NEXT<br />FAVORITE FILM</div>
-        <span class="art-sparkle sparkle-one" aria-hidden="true">✳</span>
-        <span class="art-sparkle sparkle-two" aria-hidden="true">✦</span>
+      <div class="search-bar" role="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          #searchInput
+          type="search"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Titre du film..."
+          aria-label="Rechercher un film par titre"
+          autocomplete="off"
+        />
+        @if (searchQuery()) {
+        <button class="clear-search" type="button" aria-label="Effacer la recherche" (click)="clearSearch(searchInput)">
+          Effacer
+        </button>
+        }
       </div>
+
+      @if (genresLoading()) {
+      <p class="genre-status" role="status">Chargement des genres...</p>
+      } @else if (genresError()) {
+      <div class="genre-error" role="alert">
+        <p>{{ genresError() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadGenres()">Réessayer</button>
+      </div>
+      } @else {
+      <div class="genre-chips" role="group" aria-label="Filtrer par genre">
+        <button
+          class="genre-chip"
+          type="button"
+          [class.selected]="selectedGenreId() === null"
+          [attr.aria-pressed]="selectedGenreId() === null"
+          (click)="selectGenre(null)"
+        >
+          Tous
+        </button>
+        @for (genre of genres(); track genre.id) {
+        <button
+          class="genre-chip"
+          type="button"
+          [class.selected]="selectedGenreId() === genre.id"
+          [attr.aria-pressed]="selectedGenreId() === genre.id"
+          (click)="selectGenre(genre.id)"
+        >
+          {{ genre.name }}
+        </button>
+        }
+      </div>
+      } @if (searchQuery().trim() || selectedGenreId() !== null) {
+      <div class="search-results" aria-live="polite">
+        @if (searchLoading()) {
+        <div class="movie-grid" aria-label="Recherche des films" aria-busy="true">
+          @for (item of skeletonItems; track item) {
+          <div class="movie-card-skeleton" aria-hidden="true">
+            <div class="skeleton-poster"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line short"></div>
+          </div>
+          }
+        </div>
+        } @else if (searchError()) {
+        <div class="state-panel" role="alert">
+          <p>{{ searchError() }}</p>
+          <button class="button button-secondary" type="button" (click)="retrySearch()">Réessayer</button>
+        </div>
+        } @else { @if (searchResults().length === 0) {
+        <p class="state-message" role="status">
+          @if (searchPage() < searchTotalPages()) { Aucun résultat sur cette page pour ces filtres. Chargez la suite ou
+          modifiez vos critères. } @else { Aucun film trouvé. Essayez un autre titre ou un autre genre. }
+        </p>
+        } @else {
+        <div class="movie-grid">
+          @for (movie of searchResults(); track movie.id) {
+          <app-movie-card [movie]="movie"></app-movie-card>
+          }
+        </div>
+        } @if (loadMoreError()) {
+        <div class="state-panel load-more-error" role="alert">
+          <p>{{ loadMoreError() }}</p>
+          <button class="button button-secondary" type="button" (click)="loadMoreMovies()">Réessayer</button>
+        </div>
+        } @if (searchPage() < searchTotalPages()) {
+        <div class="load-more">
+          <button
+            class="button button-secondary"
+            type="button"
+            [disabled]="loadMoreLoading()"
+            (click)="loadMoreMovies()"
+          >
+            @if (loadMoreLoading()) { Chargement... } @else { Charger plus de films }
+          </button>
+        </div>
+        } }
+      </div>
+      }
+    </section>
+
+    <section id="trending" class="catalog-section page-width" aria-labelledby="trending-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> CETTE SEMAINE</p>
+          <h2 id="trending-title">Tendances du moment</h2>
+        </div>
+      </div>
+
+      @if (trendingLoading()) {
+      <div class="movie-row" aria-label="Chargement des tendances" aria-busy="true">
+        @for (item of skeletonItems; track item) {
+        <div class="movie-card-skeleton" aria-hidden="true">
+          <div class="skeleton-poster"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+        }
+      </div>
+      } @else if (trendingError()) {
+      <div class="state-panel" role="alert">
+        <p>{{ trendingError() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadTrendingMovies()">Réessayer</button>
+      </div>
+      } @else if (trendingMovies().length === 0) {
+      <p class="state-message" role="status">Aucun film tendance disponible pour le moment.</p>
+      } @else {
+      <div class="movie-row">
+        @for (movie of trendingMovies(); track movie.id) {
+        <app-movie-card [movie]="movie"></app-movie-card>
+        }
+      </div>
+      }
+    </section>
+
+    <section class="catalog-section page-width" aria-labelledby="popular-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> LES PLUS REGARDÉS</p>
+          <h2 id="popular-title">Films populaires</h2>
+        </div>
+      </div>
+
+      @if (popularLoading()) {
+      <div class="movie-grid" aria-label="Chargement des films populaires" aria-busy="true">
+        @for (item of skeletonItems; track item) {
+        <div class="movie-card-skeleton" aria-hidden="true">
+          <div class="skeleton-poster"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+        }
+      </div>
+      } @else if (popularError()) {
+      <div class="state-panel" role="alert">
+        <p>{{ popularError() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadPopularMovies()">Réessayer</button>
+      </div>
+      } @else if (popularMovies().length === 0) {
+      <p class="state-message" role="status">Aucun film populaire disponible pour le moment.</p>
+      } @else {
+      <div class="movie-grid">
+        @for (movie of popularMovies(); track movie.id) {
+        <app-movie-card [movie]="movie"></app-movie-card>
+        }
+      </div>
+      @if (popularLoadMoreError()) {
+      <div class="state-panel load-more-error" role="alert">
+        <p>{{ popularLoadMoreError() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadMorePopularMovies()">Réessayer</button>
+      </div>
+      } @if (popularPage() < popularTotalPages()) {
+      <div class="load-more">
+        <button
+          class="button button-secondary"
+          type="button"
+          [disabled]="popularLoadMoreLoading()"
+          (click)="loadMorePopularMovies()"
+        >
+          @if (popularLoadMoreLoading()) { Chargement... } @else { Charger plus de films }
+        </button>
+      </div>
+      } }
+    </section>
+
+    <section class="catalog-section page-width" aria-labelledby="top-rated-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> LES MIEUX NOTÉS</p>
+          <h2 id="top-rated-title">Les incontournables</h2>
+        </div>
+      </div>
+
+      @if (topRatedLoading()) {
+      <div class="movie-grid" aria-label="Chargement des films les mieux notés" aria-busy="true">
+        @for (item of skeletonItems; track item) {
+        <div class="movie-card-skeleton" aria-hidden="true">
+          <div class="skeleton-poster"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+        }
+      </div>
+      } @else if (topRatedError()) {
+      <div class="state-panel" role="alert">
+        <p>{{ topRatedError() }}</p>
+        <button class="button button-secondary" type="button" (click)="loadTopRatedMovies()">Réessayer</button>
+      </div>
+      } @else if (topRatedMovies().length === 0) {
+      <p class="state-message" role="status">Aucun film noté disponible pour le moment.</p>
+      } @else {
+      <div class="movie-grid">
+        @for (movie of topRatedMovies(); track movie.id) {
+        <app-movie-card [movie]="movie"></app-movie-card>
+        }
+      </div>
+      }
     </section>
 
     <section id="about" class="about-section">
@@ -68,7 +296,7 @@
             Lora Movies est une plateforme en construction pour découvrir et organiser les films qui vous ressemblent.
             Cette première étape pose le décor ; les prochaines histoires s’écriront avec vous.
           </p>
-          <a class="text-link" routerLink="/home"> Retour à l’accueil <span aria-hidden="true">↑</span> </a>
+          <a class="text-link" routerLink="/home">Retour à l’accueil <span aria-hidden="true">↑</span></a>
         </div>
       </div>
     </section>
