@@ -1,0 +1,117 @@
+<ion-header class="matching-header" [translucent]="false">
+  <ion-toolbar>
+    <div class="matching-header-inner">
+      <a class="matching-brand" routerLink="/home" aria-label="Lora Movies, accueil">
+        <img class="platform-logo" src="assets/images/lora-movies-logo.png" alt="" />
+      </a>
+      <nav class="matching-nav" aria-label="Navigation">
+        <a routerLink="/profile">Mon profil</a>
+        <a routerLink="/favorites">Mes favoris</a>
+        <a routerLink="/home">Catalogue</a>
+      </nav>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="matching-page">
+    <section class="matching-content">
+      <p class="matching-eyebrow"><span aria-hidden="true"></span> CINÉMA EN COMMUN</p>
+      <h1>Discover Your Movie Matches</h1>
+      <p class="matching-description">Find people who share your movie taste.</p>
+
+      @if (loading()) {
+      <p class="matching-state" role="status">Recherche de profils compatibles…</p>
+      } @else if (errorMessage()) {
+      <div class="matching-error" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button class="matching-button secondary" type="button" (click)="loadMatches()">Réessayer</button>
+      </div>
+      } @else if (response(); as result) {
+      <div class="matching-count" aria-live="polite">
+        <strong>{{ result.matches.length }}</strong>
+        <span>{{ result.matches.length === 1 ? 'correspondance trouvée' : 'correspondances trouvées' }}</span>
+      </div>
+
+      @if (!result.matchingEnabled) {
+      <p class="matching-notice" role="status">
+        Vous pouvez découvrir les profils, mais le vôtre n’apparaîtra pas tant que le matching reste désactivé. Activez
+        l’option depuis <a routerLink="/profile">Mon profil</a>.
+      </p>
+      } @if (result.profileIncomplete) {
+      <div class="matching-empty">
+        <h2>Votre profil cinéma est incomplet</h2>
+        <p>Ajoutez des films à vos favoris pour calculer des correspondances fiables.</p>
+        <a class="matching-button" routerLink="/home">Découvrir des films</a>
+      </div>
+      } @else if (result.matches.length === 0) {
+      <div class="matching-empty">
+        <h2>Aucun utilisateur compatible pour le moment</h2>
+        <p>
+          Seuls les profils avec plus de 75 % de similarité sont affichés. @if (result.skippedProfiles > 0) { {{
+          result.skippedProfiles }} profil(s) sans données suffisantes ont été ignorés. }
+        </p>
+      </div>
+      } @else {
+      <section class="matching-list" aria-label="Profils compatibles">
+        @for (match of result.matches; track match.uid) {
+        <article class="matching-card">
+          <div class="matching-person">
+            <div class="matching-avatar">
+              @if (match.photoUrl && !failedPhotoUids().includes(match.uid)) {
+              <img [src]="match.photoUrl" alt="" (error)="markPhotoFailed(match.uid)" />
+              } @else {
+              <span>{{ getInitials(match) }}</span>
+              }
+            </div>
+            <div class="matching-name">
+              <h2>{{ match.firstName }} {{ match.lastName }}</h2>
+              <p>{{ match.sharedMovieCount }} film(s) favori(s) en commun</p>
+            </div>
+          </div>
+
+          <details class="matching-public-profile">
+            <summary>Ouvrir le profil public limité</summary>
+            <p>{{ match.firstName }} {{ match.lastName }}</p>
+            <small>Ce profil affiche uniquement le nom et la photo choisis par l’utilisateur.</small>
+          </details>
+
+          <div class="matching-score">
+            <div class="matching-score-label">
+              <span>Similarité</span>
+              <strong>{{ match.score | number: '1.0-1' }}%</strong>
+            </div>
+            <progress [value]="match.score" max="100" [attr.aria-label]="'Similarité ' + match.score + ' %'"></progress>
+          </div>
+
+          <button
+            class="matching-button secondary"
+            type="button"
+            [attr.aria-expanded]="expandedUid() === match.uid"
+            (click)="toggleSharedTaste(match)"
+          >
+            {{ expandedUid() === match.uid ? 'Masquer les goûts partagés' : 'Voir les goûts partagés' }}
+          </button>
+
+          @if (expandedUid() === match.uid) {
+          <div class="matching-shared">
+            @if (match.sharedGenres.length > 0) {
+            <div>
+              <h3>Genres en commun</h3>
+              <p>{{ match.sharedGenres.join(', ') }}</p>
+            </div>
+            } @if (match.sharedActors.length > 0) {
+            <div>
+              <h3>Acteurs en commun</h3>
+              <p>{{ match.sharedActors.join(', ') }}</p>
+            </div>
+            }
+          </div>
+          }
+        </article>
+        }
+      </section>
+      } }
+    </section>
+  </main>
+</ion-content>

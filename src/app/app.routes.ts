@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 
+import { adminGuard } from './core/guards/admin.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 
@@ -19,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/profile/profile.page').then((page) => page.ProfilePage),
   },
   {
+    path: 'matching',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/matching/matching.page').then((page) => page.MatchingPage),
+  },
+  {
     path: 'favorites',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/favorites/favorites.page').then((page) => page.FavoritesPage),
@@ -32,6 +38,25 @@ export const routes: Routes = [
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/register/register.page').then((page) => page.RegisterPage),
+  },
+  {
+    path: 'admin',
+    canActivateChild: [adminGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./pages/admin/dashboard.page').then((page) => page.AdminDashboardPage),
+      },
+      {
+        path: 'movies',
+        loadComponent: () => import('./pages/admin/movies.page').then((page) => page.AdminMoviesPage),
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./pages/admin/users.page').then((page) => page.AdminUsersPage),
+      },
+    ],
   },
   {
     path: '',

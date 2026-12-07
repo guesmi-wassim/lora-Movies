@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 
 import type { UserProfile } from '../../models/user-profile.model';
 import { AuthService } from '../../services/auth.service';
+import { MatchingService } from '../../services/matching.service';
 import { ProfileService } from '../../services/profile.service';
 import { ProfilePage } from './profile.page';
 
@@ -23,6 +24,8 @@ describe('ProfilePage', () => {
   const updateProfile = vi.fn().mockResolvedValue(undefined);
   const getUserProfile = vi.fn().mockResolvedValue(profile);
   const updatePhotoUrl = vi.fn().mockResolvedValue(undefined);
+  const syncMyPublicProfile = vi.fn().mockResolvedValue(undefined);
+  const removeMyPublicProfile = vi.fn().mockResolvedValue(undefined);
   let observedProfile = profile;
 
   beforeEach(async () => {
@@ -31,6 +34,10 @@ describe('ProfilePage', () => {
     getUserProfile.mockResolvedValue(profile);
     updatePhotoUrl.mockReset();
     updatePhotoUrl.mockResolvedValue(undefined);
+    syncMyPublicProfile.mockReset();
+    syncMyPublicProfile.mockResolvedValue(undefined);
+    removeMyPublicProfile.mockReset();
+    removeMyPublicProfile.mockResolvedValue(undefined);
     observedProfile = profile;
 
     await TestBed.configureTestingModule({
@@ -39,8 +46,9 @@ describe('ProfilePage', () => {
         provideRouter([]),
         {
           provide: AuthService,
-          useValue: { observeAuthState: () => of(observedProfile), getUserProfile },
+          useValue: { observeAuthState: () => of(observedProfile), getUserProfile, updateProfile },
         },
+        { provide: MatchingService, useValue: { syncMyPublicProfile, removeMyPublicProfile } },
         {
           provide: ProfileService,
           useValue: { updateProfile, updatePhotoUrl },
@@ -68,8 +76,41 @@ describe('ProfilePage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(updateProfile).toHaveBeenCalledWith({ firstName: 'Leila', lastName: 'Trabelsi', age: 31 });
+    expect(updateProfile).toHaveBeenCalledWith({
+      firstName: 'Leila',
+      lastName: 'Trabelsi',
+      age: 31,
+      photoUrl: null,
+      matchingEnabled: false,
+    });
+    expect(removeMyPublicProfile).toHaveBeenCalledOnce();
     expect(fixture.nativeElement.textContent).toContain('Votre profil a été mis à jour.');
+  });
+
+  it('synchronizes the public matching profile after opting in', async () => {
+    const fixture = TestBed.createComponent(ProfilePage);
+    fixture.detectChanges();
+    fixture.componentInstance.form.controls.matchingEnabled.setValue(true);
+
+    await fixture.componentInstance.saveProfile();
+
+    expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ matchingEnabled: true }));
+    expect(syncMyPublicProfile).toHaveBeenCalledOnce();
+    expect(removeMyPublicProfile).not.toHaveBeenCalled();
+  });
+
+  it('removes the public matching profile before saving an opt-out', async () => {
+    observedProfile = { ...profile, matchingEnabled: true };
+    const fixture = TestBed.createComponent(ProfilePage);
+    fixture.detectChanges();
+    fixture.componentInstance.form.controls.matchingEnabled.setValue(false);
+
+    await fixture.componentInstance.saveProfile();
+
+    expect(removeMyPublicProfile).toHaveBeenCalledOnce();
+    expect(removeMyPublicProfile.mock.invocationCallOrder[0]).toBeLessThan(updateProfile.mock.invocationCallOrder[0]);
+    expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ matchingEnabled: false }));
+    expect(syncMyPublicProfile).not.toHaveBeenCalled();
   });
 
   it('displays the saved photo URL directly when the profile page is opened', async () => {
@@ -101,6 +142,21 @@ describe('ProfilePage', () => {
     expect(fixture.nativeElement.querySelector('.profile-photo img')?.getAttribute('src')).toBe(
       'https://images.example.com/new-photo.jpg',
     );
+  });
+
+  it('synchronizes the shared profile after changing a photo while matching is enabled', async () => {
+    observedProfile = { ...profile, matchingEnabled: true };
+    const fixture = TestBed.createComponent(ProfilePage);
+    fixture.detectChanges();
+    const urlInput = fixture.nativeElement.querySelector('[formControlName="photoUrl"]') as HTMLInputElement;
+    urlInput.value = 'https://images.example.com/new-photo.jpg';
+    urlInput.dispatchEvent(new Event('input'));
+    const photoForm = fixture.nativeElement.querySelector('.photo-url-form') as HTMLFormElement;
+    photoForm.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(updatePhotoUrl).toHaveBeenCalledWith('https://images.example.com/new-photo.jpg');
+    expect(syncMyPublicProfile).toHaveBeenCalledOnce();
   });
 
   it('removes the saved photo URL and restores the profile fallback', async () => {

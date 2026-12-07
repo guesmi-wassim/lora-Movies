@@ -2,7 +2,10 @@
   <ion-toolbar class="auth-toolbar">
     <div class="auth-toolbar-inner">
       <a class="auth-brand" routerLink="/home">Lora <span>Movies</span></a>
-      <a class="auth-home-link" routerLink="/home">Retour au catalogue</a>
+      <nav class="auth-home-link">
+        <a routerLink="/matching">Matching</a>
+        <a routerLink="/home">Retour au catalogue</a>
+      </nav>
     </div>
   </ion-toolbar>
 </ion-header>
@@ -85,6 +88,17 @@
           @if (form.controls.age.touched && form.controls.age.invalid) {
           <span class="auth-field-error">L’âge doit être un nombre entier entre 1 et 120.</span>
           }
+        </label>
+
+        <label class="matching-option">
+          <input type="checkbox" formControlName="matchingEnabled" />
+          <span>
+            <strong>Afficher mon profil dans le matching</strong>
+            <small>
+              Votre prénom, nom, photo et favoris seront accessibles aux utilisateurs connectés actifs pour calculer les
+              correspondances. Votre e-mail, âge, rôle et statut du compte ne seront pas partagés.
+            </small>
+          </span>
         </label>
 
         @if (errorMessage()) {

@@ -33,31 +33,6 @@
   text-decoration: none;
 }
 
-.brand-mark {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 1px solid rgb(230 181 108 / 58%);
-  border-radius: 50%;
-  color: #e6b56c;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 13px;
-  letter-spacing: -1px;
-}
-
-.brand-name {
-  color: #f5f2eb;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 19px;
-  letter-spacing: -0.5px;
-}
-
-.brand-name span {
-  color: #d7d1c7;
-  font-weight: 400;
-}
-
 .main-nav {
   display: flex;
   align-items: center;
@@ -621,14 +596,9 @@ h2 {
   font-size: 10px;
 }
 
-.footer-brand .brand-mark {
-  width: 29px;
-  height: 29px;
-  font-size: 10px;
-}
-
-.footer-brand .brand-name {
-  font-size: 15px;
+.footer-logo {
+  width: 132px;
+  height: 44px;
 }
 
 @keyframes shimmer {
@@ -699,15 +669,6 @@ h2 {
 
   .brand {
     gap: 8px;
-  }
-
-  .brand-mark {
-    width: 31px;
-    height: 31px;
-  }
-
-  .brand-name {
-    font-size: 16px;
   }
 
   .main-nav {

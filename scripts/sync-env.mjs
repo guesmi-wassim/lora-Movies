@@ -9,6 +9,7 @@ const examplePath = resolve(projectRoot, '.env.example');
 const outputPath = resolve(projectRoot, 'src', 'environments', 'app-config.generated.ts');
 const legacyOutputPath = resolve(projectRoot, 'src', 'environments', 'tmdb-config.generated.ts');
 
+// Houni na9raw les variables men fichier env bla ma n'affichiw valeurs.
 function readEnvFile(path) {
   const values = {};
 
@@ -41,6 +42,7 @@ const exampleValues = readEnvFile(examplePath);
 const localValues = readEnvFile(envPath);
 const fileValues = { ...exampleValues, ...localValues };
 
+// Houni nwajdou configuration elli Angular bech yesta3melha mel env.
 const firebaseConfig = {
   apiKey: process.env.FIREBASE_API_KEY || localValues.FIREBASE_API_KEY,
   authDomain: process.env.FIREBASE_AUTH_DOMAIN || localValues.FIREBASE_AUTH_DOMAIN,
@@ -70,6 +72,7 @@ const requiredValues = [
 
 const missingValues = requiredValues.filter(([, value]) => !value).map(([name]) => name);
 
+// Houni nwa9fou build ken fama variable na9sa wala mazelt placeholder.
 if (missingValues.length > 0) {
   throw new Error(`Missing configuration values: ${missingValues.join(', ')}`);
 }
@@ -89,6 +92,7 @@ const generatedFile = [
   '',
 ].join('\n');
 
+// Houni nktbou configuration fi fichier w nfas5ou version l9dima ken mazel.
 writeFileSync(outputPath, generatedFile, 'utf8');
 if (existsSync(legacyOutputPath)) {
   unlinkSync(legacyOutputPath);

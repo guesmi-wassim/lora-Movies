@@ -5,6 +5,7 @@ import { IonContent, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 
 import { AuthService } from '../../services/auth.service';
 
+// Houni nsayrou formulaire connexion w nwaslouh b Firebase Authentication.
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
@@ -29,6 +30,7 @@ export class LoginPage {
     this.showPassword.update((visible) => !visible);
   }
 
+  // Houni nvalidiw donnees w nwaslou utilisateur lel page elli talabha.
   async submit(): Promise<void> {
     this.errorMessage.set(null);
     if (this.form.invalid) {

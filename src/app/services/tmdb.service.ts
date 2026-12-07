@@ -62,6 +62,7 @@ export class TmdbService {
     return this.get<MovieListResponse>('search/movie', params);
   }
 
+  // Houni njibou tafasil film wa7ed b l'identifiant mta3 TMDB.
   getMovieDetails(movieId: number): Observable<MovieDetails> {
     return this.get<MovieDetails>(`movie/${movieId}`);
   }
@@ -74,10 +75,12 @@ export class TmdbService {
     return this.get<MovieListResponse>(`movie/${movieId}/similar`, this.pageParams(page));
   }
 
+  // Houni narkbou lien taswira mel base URL w path elli jena mel API.
   imageUrl(path: string, size = 'w500'): string {
     return `${this.imageBaseUrl}/${size}/${path.replace(/^\/+/, '')}`;
   }
 
+  // Houni n7ottou ra9m page fi parametres mta3 API.
   private pageParams(page: number): HttpParams {
     return new HttpParams().set('page', page);
   }

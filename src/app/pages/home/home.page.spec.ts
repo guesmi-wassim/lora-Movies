@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 import type { Movie, MovieListResponse } from '../../models/movie.model';
 import { AuthService } from '../../services/auth.service';
@@ -35,8 +35,10 @@ const emptyResponse: MovieListResponse = {
 describe('HomePage', () => {
   let fixture: ComponentFixture<HomePage>;
   let httpTestingController: HttpTestingController;
+  let authProfile: BehaviorSubject<{ role: 'user' | 'admin' } | null>;
 
   beforeEach(async () => {
+    authProfile = new BehaviorSubject<{ role: 'user' | 'admin' } | null>(null);
     await TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -45,7 +47,7 @@ describe('HomePage', () => {
         {
           provide: AuthService,
           useValue: {
-            observeAuthState: () => of(null),
+            observeAuthState: () => authProfile.asObservable(),
             sessionError: signal(null),
             logout: vi.fn(),
           },
@@ -64,6 +66,24 @@ describe('HomePage', () => {
 
   it('should create', () => {
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('shows the admin entry only for administrator profiles', () => {
+    authProfile.next({ role: 'user' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[routerLink="/admin"]')).toBeNull();
+
+    authProfile.next({ role: 'admin' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[routerLink="/admin"]')?.textContent).toContain('Espace admin');
+
+    httpTestingController.match(() => true).forEach((request) => {
+      if (request.request.url.endsWith('/genre/movie/list')) {
+        request.flush({ genres: [] });
+      } else {
+        request.flush(emptyResponse);
+      }
+    });
   });
 
   it('shows the featured movie and catalog cards after loading', () => {

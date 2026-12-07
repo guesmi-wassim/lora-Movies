@@ -23,13 +23,8 @@
 }
 
 .auth-brand {
-  color: #f5f2eb;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 19px;
-}
-
-.auth-brand span {
-  color: #e6b56c;
+  display: flex;
+  align-items: center;
 }
 
 .auth-home-link {

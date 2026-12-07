@@ -2,6 +2,36 @@
   max-width: 560px;
 }
 
+.auth-home-link {
+  display: flex;
+  gap: 20px;
+}
+
+.matching-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 0 20px;
+  color: #e8e3da;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.matching-option input {
+  margin-top: 3px;
+  accent-color: #e6b56c;
+}
+
+.matching-option span {
+  display: grid;
+  gap: 6px;
+}
+
+.matching-option small {
+  color: #aaa9ad;
+  line-height: 1.5;
+}
+
 .profile-photo {
   display: flex;
   align-items: center;

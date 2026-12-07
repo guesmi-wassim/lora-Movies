@@ -36,8 +36,9 @@ log.txt
 /out-tsc
 /bazel-out
 
-# Node
-/node_modules
+# Node dependencies may also live in nested Firebase projects.
+/node_modules/
+**/node_modules/
 npm-debug.log
 yarn-error.log
 
@@ -84,3 +85,18 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Firebase local configuration and rules
+/.firebaserc
+/firebase.json
+/firestore.rules
+/storage.rules
+
+# Local emulator output
+/.firebase/
+/firebase-debug.log
+/firestore-debug.log
+/database-debug.log
+/ui-debug.log
+/.runtimeconfig.json
+/functions/lib/

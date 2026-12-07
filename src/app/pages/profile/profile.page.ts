@@ -6,6 +6,7 @@ import { IonContent, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 
 import type { UserProfile } from '../../models/user-profile.model';
 import { AuthService } from '../../services/auth.service';
+import { MatchingService } from '../../services/matching.service';
 import { ProfileService } from '../../services/profile.service';
 
 function validateHttpsUrl(control: AbstractControl): ValidationErrors | null {
@@ -32,6 +33,7 @@ function validateHttpsUrl(control: AbstractControl): ValidationErrors | null {
 })
 export class ProfilePage implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly matchingService = inject(MatchingService);
   private readonly profileService = inject(ProfileService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
@@ -40,6 +42,7 @@ export class ProfilePage implements OnInit {
     firstName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
     lastName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
     age: [18, [Validators.required, Validators.min(1), Validators.max(120), Validators.pattern(/^\d+$/)]],
+    matchingEnabled: [false],
   });
   readonly photoForm = this.formBuilder.nonNullable.group({
     photoUrl: ['', [validateHttpsUrl, Validators.maxLength(2048)]],
@@ -66,6 +69,7 @@ export class ProfilePage implements OnInit {
           firstName: profile.firstName,
           lastName: profile.lastName,
           age: profile.age,
+          matchingEnabled: profile.matchingEnabled === true,
         });
         this.form.markAsPristine();
         this.photoForm.patchValue({ photoUrl: profile.photoUrl ?? '' });
@@ -84,8 +88,18 @@ export class ProfilePage implements OnInit {
 
     this.saving.set(true);
     try {
-      const { firstName, lastName, age } = this.form.getRawValue();
-      await this.profileService.updateProfile({ firstName, lastName, age });
+      const { firstName, lastName, age, matchingEnabled } = this.form.getRawValue();
+      const update = {
+        firstName,
+        lastName,
+        age,
+        photoUrl: this.profile()?.photoUrl ?? null,
+        matchingEnabled,
+      };
+      if (!matchingEnabled) {
+        await this.matchingService.removeMyPublicProfile();
+      }
+      await this.authService.updateProfile(update);
       const updatedProfile = await this.authService.getUserProfile();
       if (!updatedProfile) {
         throw new Error('Le profil mis à jour est introuvable.');
@@ -93,6 +107,17 @@ export class ProfilePage implements OnInit {
 
       this.profile.set(updatedProfile);
       this.form.markAsPristine();
+      if (matchingEnabled) {
+        try {
+          await this.matchingService.syncMyPublicProfile();
+        } catch (error: unknown) {
+          const reason = error instanceof Error ? ` ${error.message}` : '';
+          this.errorMessage.set(
+            `Votre profil a été mis à jour, mais le partage du matching n’a pas pu être synchronisé.${reason}`,
+          );
+          return;
+        }
+      }
       this.successMessage.set('Votre profil a été mis à jour.');
     } catch (error: unknown) {
       this.errorMessage.set(error instanceof Error ? error.message : 'Impossible de modifier le profil.');
@@ -121,6 +146,17 @@ export class ProfilePage implements OnInit {
       await this.profileService.updatePhotoUrl(photoUrl);
       this.updateLocalPhotoUrl(photoUrl);
       this.photoForm.markAsPristine();
+      if (this.profile()?.matchingEnabled === true) {
+        try {
+          await this.matchingService.syncMyPublicProfile();
+        } catch (error: unknown) {
+          const reason = error instanceof Error ? ` ${error.message}` : '';
+          this.photoError.set(
+            `La photo a été mise à jour, mais le partage du matching n’a pas pu être synchronisé.${reason}`,
+          );
+          return;
+        }
+      }
       this.successMessage.set('Votre photo de profil a été mise à jour.');
     } catch (error: unknown) {
       this.photoError.set(error instanceof Error ? error.message : "Impossible d'enregistrer l'URL de la photo.");
@@ -137,6 +173,17 @@ export class ProfilePage implements OnInit {
       await this.profileService.updatePhotoUrl(null);
       this.updateLocalPhotoUrl(null);
       this.photoForm.reset({ photoUrl: '' });
+      if (this.profile()?.matchingEnabled === true) {
+        try {
+          await this.matchingService.syncMyPublicProfile();
+        } catch (error: unknown) {
+          const reason = error instanceof Error ? ` ${error.message}` : '';
+          this.photoError.set(
+            `La photo a été supprimée, mais le partage du matching n’a pas pu être synchronisé.${reason}`,
+          );
+          return;
+        }
+      }
       this.successMessage.set('Votre photo de profil a été supprimée.');
     } catch (error: unknown) {
       this.photoError.set(error instanceof Error ? error.message : "Impossible de supprimer l'URL de la photo.");

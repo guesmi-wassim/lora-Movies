@@ -87,6 +87,7 @@ export class HomePage implements OnInit {
     this.loadTopRatedMovies();
   }
 
+  // Houni nsakrou session mta3 utilisateur w nwarriw erreur ken sar mochkel.
   async logout(): Promise<void> {
     this.logoutLoading.set(true);
     this.logoutError.set(null);
@@ -171,6 +172,7 @@ export class HomePage implements OnInit {
       });
   }
 
+  // Houni nzidou page jdida mel films populaires.
   loadMorePopularMovies(): void {
     this.loadPopularMovies(this.popularPage() + 1, true);
   }
@@ -218,6 +220,7 @@ export class HomePage implements OnInit {
     });
   }
 
+  // Houni nchargiw aflem eli 3andhom a7sen evaluation.
   loadTopRatedMovies(): void {
     this.loadMovieSection(
       () => this.tmdbService.getTopRatedMovies(),
@@ -282,12 +285,14 @@ export class HomePage implements OnInit {
     }
   }
 
+  // Houni n3awdou nafs recherche ken l'utilisateur talabha marra okhra.
   retrySearch(): void {
     if (this.activeFilters.query || this.activeFilters.genreId !== null) {
       this.loadCatalogPage(this.activeFilters, 1, false);
     }
   }
 
+  // Houni nzidou page lel recherche wala filtre genre ken mazelt fama résultats.
   loadMoreMovies(): void {
     const page = this.searchPage() + 1;
 
@@ -302,6 +307,7 @@ export class HomePage implements OnInit {
     this.loadCatalogPage(this.activeFilters, page, true);
   }
 
+  // Houni n5ayrou endpoint selon recherche wala genre w n7addthou résultats.
   private loadCatalogPage(filters: CatalogFilters, page: number, append: boolean): void {
     // Houni n5ayrou recherche wala genre w njibou page jdida bla résultats 9dom.
     if (!filters.query && filters.genreId === null) {
