@@ -1,0 +1,85 @@
+<ion-header class="site-header" [translucent]="false">
+  <ion-toolbar>
+    <div class="header-inner">
+      <a class="brand" routerLink="/home" aria-label="Lora Movies, accueil">
+        <span class="brand-mark" aria-hidden="true">LM</span>
+        <span class="brand-name">Lora <span>Movies</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a class="nav-link active" routerLink="/home" aria-current="page">Accueil</a>
+        <a class="nav-link" href="#about">À propos</a>
+      </nav>
+
+      <a class="header-link" href="#about"> Découvrir <span aria-hidden="true">↗</span> </a>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main>
+    <section class="hero page-width" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true"></span> LE CINÉMA, AUTREMENT</p>
+        <h1 id="hero-title">Chaque film<br />ouvre un <em>monde.</em></h1>
+        <p class="hero-description">
+          Vos envies de cinéma méritent leur propre espace. Bienvenue sur Lora Movies, une nouvelle aventure qui
+          commence ici.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#about"> Découvrir Lora Movies <span aria-hidden="true">→</span> </a>
+          <a class="text-link" href="#about">En savoir plus</a>
+        </div>
+        <div class="hero-note">
+          <span class="note-line" aria-hidden="true"></span>
+          <span>Un projet en préparation, pensé pour les passionnés.</span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-glow"></div>
+        <div class="film-frame">
+          <div class="frame-top"><span>LORA MOVIES</span><span>NO. 001</span></div>
+          <div class="frame-scene">
+            <div class="scene-sun"></div>
+            <div class="scene-mountain scene-mountain-back"></div>
+            <div class="scene-mountain scene-mountain-front"></div>
+            <div class="scene-silhouette"></div>
+          </div>
+          <div class="frame-caption">
+            <span>UNE NOUVELLE HISTOIRE</span>
+            <span class="caption-star" aria-hidden="true">✦</span>
+          </div>
+        </div>
+        <div class="art-side-note">YOUR NEXT<br />FAVORITE FILM</div>
+        <span class="art-sparkle sparkle-one" aria-hidden="true">✳</span>
+        <span class="art-sparkle sparkle-two" aria-hidden="true">✦</span>
+      </div>
+    </section>
+
+    <section id="about" class="about-section">
+      <div class="about-inner page-width">
+        <div class="about-heading">
+          <p class="eyebrow"><span aria-hidden="true"></span> NOTRE PREMIÈRE SCÈNE</p>
+          <h2>Le plaisir du cinéma,<br /><em>à votre façon.</em></h2>
+        </div>
+        <div class="about-copy">
+          <p>
+            Lora Movies est une plateforme en construction pour découvrir et organiser les films qui vous ressemblent.
+            Cette première étape pose le décor ; les prochaines histoires s’écriront avec vous.
+          </p>
+          <a class="text-link" routerLink="/home"> Retour à l’accueil <span aria-hidden="true">↑</span> </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer page-width">
+      <a class="brand footer-brand" routerLink="/home">
+        <span class="brand-mark" aria-hidden="true">LM</span>
+        <span class="brand-name">Lora <span>Movies</span></span>
+      </a>
+      <span>Une nouvelle histoire commence ici.</span>
+      <span class="footer-year">© 2026 Lora Movies</span>
+    </footer>
+  </main>
+</ion-content>
