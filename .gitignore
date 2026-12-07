@@ -1,10 +1,11 @@
 # Specifies intentionally untracked files to ignore when using Git
 # http://git-scm.com/docs/gitignore
 
-# Local environment values and generated TMDB configuration
+# Local environment values and generated frontend configuration
 .env
 .env.*
 !.env.example
+/src/environments/app-config.generated.ts
 /src/environments/tmdb-config.generated.ts
 
 *~
